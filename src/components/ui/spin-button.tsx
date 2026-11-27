@@ -60,7 +60,7 @@ export function SpinButton({
     };
 
     return (
-        <Field className="w-fit">
+        <Field className="w-fulls">
             {label ? <FieldLabel htmlFor={resolvedId}>{label}</FieldLabel> : null}
 
             <FieldContent>

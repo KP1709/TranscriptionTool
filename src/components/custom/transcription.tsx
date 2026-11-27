@@ -10,9 +10,7 @@ import {
     WarningCircleIcon
 } from "@phosphor-icons/react";
 
-import LoggerConsole from "./TabScreens/logger";
-import Speaker from "./TabScreens/speaker";
-import Settings from "./TabScreens/settings";
+import AppSidebar from "./sidebar/app-sidebar";
 import Transcript from "./transcript";
 import TranscriptActions from "./transcriptActions";
 
@@ -22,11 +20,13 @@ import type { TranscriptSettingsType } from "@/types";
 import useMicrophonePermissions from "@/hooks/useMicrophonePermissions";
 import useLiveTranscript from "@/hooks/useLiveTranscript";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
-import useBreakpoint from "@/hooks/useBreakpoint";
 import useClipboard from "@/hooks/useClipboard";
 import useFileDownload from "@/hooks/useFileDownload";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import Layout from "./sidebar/layout";
+import SaveTranscriptActions from "./SaveTranscriptActions";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const Transcription = () => {
     const [speakerLabels, setSpeakerLabels] = useState<Record<string, string>>({});
@@ -47,15 +47,14 @@ const Transcription = () => {
         start: startTranscribing,
         stop: stopTranscribing,
         segments,
-        isSessionActive,
+        isSessionActive
     } = useLiveTranscript(liveTrancriptSettings);
 
-    const width = useBreakpoint();
     const { reset, start: startTimer, stop: stopTimer, minutes, seconds } = useCountdownTimer(120);
     const { copy, error: copyError } = useClipboard();
     const { error, requestPermission } = useMicrophonePermissions();
     const { saveAsMarkdown, saveAsTxt, saveAsJson, isDownloading, isError, error: downloadError } = useFileDownload();
-
+    const isMobile = useIsMobile();
 
     const rawTranscript = useMemo(() => {
         return segments
@@ -139,131 +138,59 @@ const Transcription = () => {
         }
     };
 
-    const isMobile = width < 768;
-
     return (
-        <div className='h-[85vh]'>
-            {isMobile ? (
-                <div className='flex flex-col justify-between'>
-                    <Tabs defaultValue="transcript">
-                        <TabsList className="w-full">
-                            <TabsTrigger value="transcript">Transcript</TabsTrigger>
-                            <TabsTrigger value="speaker">Speaker</TabsTrigger>
-                            <TabsTrigger value="logging">Logging</TabsTrigger>
-                            <TabsTrigger value="settings">Settings</TabsTrigger>
-                        </TabsList>
+        <Layout
+            sidebar={
+                <AppSidebar
+                    noSpeakers={liveTrancriptSettings.noSpeakers}
+                    segments={segments}
+                    speakerLabels={speakerLabels}
+                    setSpeakerLabels={setSpeakerLabels}
+                    settings={liveTrancriptSettings}
+                    setSettings={setLiveTranscriptSettings}
+                    isSessionActive={isSessionActive}
+                />
+            }
+        >
+            <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
+                <SidebarTrigger />
+                <span className="flex justify-between items-center w-full">
+                    {isMobile && <h2 className="text-sm font-semibold">Transcription Demo</h2>}
+                    {!isMobile && <h2 className="text-md font-semibold">Speechmatics Live Transcription Demo</h2>}
 
-                        <div className='h-[75vh] p-1'>
-                            <TabsContent value="transcript">
-                                <Transcript
-                                    segments={segments}
-                                    rawTranscript={rawTranscript}
-                                    isRecording={isRecording}
-                                    speakerLabels={speakerLabels}
-                                    isSessionActive={isSessionActive}
-                                />
-                            </TabsContent>
 
-                            <TabsContent value="speaker">
-                                <Speaker
-                                    noSpeakers={liveTrancriptSettings.noSpeakers}
-                                    segments={segments}
-                                    speakerLabels={speakerLabels}
-                                    setSpeakerLabels={setSpeakerLabels}
-                                />
-                            </TabsContent>
+                    <SaveTranscriptActions
+                        onCopyTranscript={() => handleRawTranscript('copy')}
+                        onSaveMarkdown={() => handleRawTranscript('save-md')}
+                        onSaveTxt={() => handleRawTranscript('save-txt')}
+                        onSaveJson={() => handleRawTranscript('save-json')}
+                        isSessionActive={isSessionActive}
+                    />
+                </span>
+            </header>
 
-                            <TabsContent value="logging">
-                                <LoggerConsole />
-                            </TabsContent>
+            <div className="min-h-0 flex-1 p-2">
+                <Transcript
+                    segments={segments}
+                    rawTranscript={rawTranscript}
+                    isRecording={isRecording}
+                    speakerLabels={speakerLabels}
+                    isSessionActive={isSessionActive}
+                />
+            </div>
 
-                            <TabsContent value="settings">
-                                <Settings
-                                    settings={liveTrancriptSettings}
-                                    setSettings={setLiveTranscriptSettings}
-                                    isSessionActive={isSessionActive}
-                                />
-                            </TabsContent>
-                        </div>
-                    </Tabs>
-                </div>
-            ) : (
-                <div className='grid grid-cols-[1fr_2fr] border-r-2'>
-                    <Tabs defaultValue="settings" className='border-r-2'>
-                        <TabsList className="w-full">
-                            <TabsTrigger value="speaker">Speaker</TabsTrigger>
-                            <TabsTrigger value="logging">Logging</TabsTrigger>
-                            <TabsTrigger value="settings">Settings</TabsTrigger>
-                        </TabsList>
-
-                        <div className='h-[75vh] p-1'>
-                            <TabsContent value="speaker">
-                                <Speaker
-                                    noSpeakers={liveTrancriptSettings.noSpeakers}
-                                    segments={segments}
-                                    speakerLabels={speakerLabels}
-                                    setSpeakerLabels={setSpeakerLabels}
-                                />
-                            </TabsContent>
-
-                            <TabsContent value="logging">
-                                <LoggerConsole />
-                            </TabsContent>
-
-                            <TabsContent value="settings">
-                                <Settings
-                                    settings={liveTrancriptSettings}
-                                    setSettings={setLiveTranscriptSettings}
-                                    isSessionActive={isSessionActive}
-                                />
-                            </TabsContent>
-                        </div>
-
-                        <TranscriptActions
-                            isRecording={isRecording}
-                            isSessionActive={isSessionActive}
-                            isSettingUp={isSettingUp}
-                            minutes={minutes}
-                            seconds={seconds}
-                            onStartRecording={handleStartRecording}
-                            onStopRecording={handleStopRecording}
-                            stopTranscribing={stopTranscribing}
-                            onCopyTranscript={() => handleRawTranscript('copy')}
-                            onSaveMarkdown={() => handleRawTranscript('save-md')}
-                            onSaveTxt={() => handleRawTranscript('save-txt')}
-                            onSaveJson={() => handleRawTranscript('save-json')}
-                        />
-
-                    </Tabs>
-                    <div className='p-2'>
-                        <Transcript
-                            segments={segments}
-                            rawTranscript={rawTranscript}
-                            isRecording={isRecording}
-                            speakerLabels={speakerLabels}
-                            isSessionActive={isSessionActive}
-                        />
-                    </div>
-                </div>
-            )}
-
-            {isMobile && (
+            <div className="sticky bottom-0 z-10 shrink-0 border-t bg-background p-2">
                 <TranscriptActions
                     isRecording={isRecording}
-                    isSessionActive={isSessionActive}
                     isSettingUp={isSettingUp}
                     minutes={minutes}
                     seconds={seconds}
                     onStartRecording={handleStartRecording}
                     onStopRecording={handleStopRecording}
                     stopTranscribing={stopTranscribing}
-                    onCopyTranscript={() => handleRawTranscript('copy')}
-                    onSaveMarkdown={() => handleRawTranscript('save-md')}
-                    onSaveTxt={() => handleRawTranscript('save-txt')}
-                    onSaveJson={() => handleRawTranscript('save-json')}
                 />
-            )}
-        </div>
+            </div>
+        </Layout>
     );
 };
 

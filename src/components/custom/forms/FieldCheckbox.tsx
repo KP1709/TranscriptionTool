@@ -37,7 +37,7 @@ const FieldCheckbox = ({
                 checked={checked}
                 defaultChecked={defaultChecked}
                 onCheckedChange={onCheckedChange}
-                className={checkboxClassName}
+                className={`${checkboxClassName} bg-white`}
                 disabled={disabled}
             />
             <FieldLabel htmlFor={checkboxId} className={labelClassName}>

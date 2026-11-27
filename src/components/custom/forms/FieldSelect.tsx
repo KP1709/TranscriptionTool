@@ -41,23 +41,21 @@ const FieldSelect = ({
     contentClassName,
 }: FieldSelectProps) => {
     const handleValueChange = (nextValue: string | null) => {
-        if (nextValue !== null) {
-            onValueChange?.(nextValue);
-        }
+        if (nextValue !== null) onValueChange?.(nextValue);
     };
 
     return (
         <Field className={className}>
             <FieldLabel htmlFor={id}>{label}</FieldLabel>
             <Select value={value} defaultValue={defaultValue} onValueChange={handleValueChange}>
-                <SelectTrigger id={id} className={triggerClassName}>
+                <SelectTrigger id={id} className={`${triggerClassName} bg-white`}>
                     <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
                 <SelectContent className={contentClassName}>
                     <SelectGroup>
-                        {items.map((item) => (
-                            <SelectItem key={item.value} value={item.value}>
-                                {item.label}
+                        {items.map(({ value, label }) => (
+                            <SelectItem key={value} value={value}>
+                                {label}
                             </SelectItem>
                         ))}
                     </SelectGroup>

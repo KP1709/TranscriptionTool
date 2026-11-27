@@ -73,9 +73,9 @@ const LoggerConsole = () => {
     }, []);
 
     return (
-        <div className="w-full min-w-0">
+        <div className="h-full min-h-0 w-full min-w-0">
             <ViewportScrollWrapper
-                className="w-full max-w-full h-[70vh] pr-2"
+                className="h-full w-full max-w-full pr-2"
                 scrollAreaClassName="h-full"
                 showScrollToBottomButton={true}
                 scrollToBottomButtonLabel={<ArrowDownIcon />}

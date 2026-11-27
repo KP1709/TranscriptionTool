@@ -1,8 +1,10 @@
-import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useEffect, useMemo, type Dispatch, type SetStateAction } from "react";
 import { getDefaultSpeakerLabel } from "../speakerBadge";
 import type { TranscriptSegment } from "@/types";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { InfoIcon } from "@phosphor-icons/react";
+import FieldInput from "@/components/custom/forms/FieldInput";
 
 type SpeakerProps = {
     noSpeakers: number;
@@ -55,17 +57,28 @@ const Speaker = ({ noSpeakers, segments, setSpeakerLabels, speakerLabels }: Spea
     };
 
     return (
-        <ScrollArea className='h-[70vh]'>
-            {speakerCodes.map((speakerCode) => (
-                <label key={speakerCode} className="flex flex-col py-2">
-                    <span className="text-sm font-medium">{getDefaultSpeakerLabel(speakerCode)}</span>
-                    <Input
+        <>
+            <Alert className="mb-2" variant="default">
+                <InfoIcon />
+                <AlertTitle>Updating speaker name</AlertTitle>
+                <AlertDescription>
+                    Speaker names can be updated during the session.
+                </AlertDescription>
+            </Alert>
+            <ScrollArea className='h-full min-h-0'>
+                {speakerCodes.map((speakerCode) => (
+                    <FieldInput
+                        key={speakerCode}
+                        id={`speaker-${speakerCode}`}
+                        name={speakerCode}
+                        label={getDefaultSpeakerLabel(speakerCode)}
+                        className="py-2"
                         value={speakerLabels[speakerCode] ?? ''}
                         onChange={(event) => updateSpeakerLabel(speakerCode, event.target.value)}
                     />
-                </label>
-            ))}
-        </ScrollArea>
+                ))}
+            </ScrollArea>
+        </>
     );
 };
 

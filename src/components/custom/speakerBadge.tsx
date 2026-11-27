@@ -43,9 +43,8 @@ const SpeakerBadge = ({ speakerCode, customLabel, timestamp }: { speakerCode: st
             {getSpeakerDisplayName(speakerCode, customLabel)}
         </Badge>
 
-        <div className="h-px flex-1 bg-border" />
-
         <span className="text-sm text-muted-foreground">{timestamp}</span>
+        <div className="h-px flex-1 bg-border" />
     </div>
 );
 

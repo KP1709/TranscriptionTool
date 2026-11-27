@@ -23,27 +23,32 @@ const Transcript = ({ segments, rawTranscript, isRecording, isSessionActive, spe
     const shouldShowStoppedMessage = !isRecording && isSessionActive && hasTranscriptStarted;
 
     return (
-        <div className="relative">
+        <div className="relative h-full min-h-0">
             <ViewportScrollWrapper
-                className="h-[65vh] pr-3 md:h-[85vh]"
+                className="h-full min-h-0 pr-3"
                 scrollAreaClassName="h-full"
                 showScrollToBottomButton
                 scrollDependencies={[segments.length, rawTranscript]}
             >
                 <div>
-                    {!rawTranscript && (
+                    {!rawTranscript && !isSessionActive && (
+                        <Marker>
+                            <MarkerContent>Start transcription...</MarkerContent>
+                        </Marker>
+                    )}
+                    {!rawTranscript && isSessionActive && (
                         <Marker>
                             <MarkerContent>Waiting for speech...</MarkerContent>
                         </Marker>
                     )}
 
-                    {rawTranscript && segments.map((segment, index) => (
-                        <div key={segment.id} className="mb-4">
-                            <SpeakerBadge speakerCode={segment.speaker} customLabel={speakerLabels[segment.speaker]} timestamp={formatTimestamp(segment.timestamp)} />
+                    {rawTranscript && segments.map(({ id, speaker, timestamp, partialText, text }, index) => (
+                        <div key={id} className="mb-4">
+                            <SpeakerBadge speakerCode={speaker} customLabel={speakerLabels[speaker]} timestamp={formatTimestamp(timestamp)} />
                             <p>
-                                <span>{segment.text}</span>
-                                {index === segments.length - 1 && segment.partialText && (
-                                    <span className="font-extrabold"> {segment.partialText}</span>
+                                <span>{text}</span>
+                                {index === segments.length - 1 && partialText && (
+                                    <span className="font-extrabold"> {partialText}</span>
                                 )}
                             </p>
                         </div>

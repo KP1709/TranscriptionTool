@@ -3,6 +3,8 @@ import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { SpinButton } from "@/components/ui/spin-button";
 import FieldSelect from "../forms/FieldSelect";
 import type { TranscriptSettingsType } from "@/types";
+import { Alert, AlertDescription, AlertTitle, } from "@/components/ui/alert";
+import { InfoIcon } from "@phosphor-icons/react";
 
 type SettingsProps = {
     settings: TranscriptSettingsType;
@@ -27,33 +29,39 @@ const Settings = ({ settings, setSettings, isSessionActive }: SettingsProps) => 
         setSettings((prev) => ({ ...prev, [field]: value }));
     };
 
-    const handleModelChange = (value: string) => {
+    const handleModelChange = (value: string) =>
         updateSetting('model', value as TranscriptSettingsType['model']);
-    };
 
-    const handleDomainChange = (value: string) => {
+
+    const handleDomainChange = (value: string) =>
         updateSetting('domain', value as TranscriptSettingsType['domain']);
-    };
 
-    const handleFilterWordsChange = (checked: boolean | "indeterminate") => {
+
+    const handleFilterWordsChange = (checked: boolean | "indeterminate") =>
         updateSetting('isFilterWordsRemoved', checked === true);
-    };
 
-    const handlePartialTranscriptChange = (checked: boolean | "indeterminate") => {
+
+    const handlePartialTranscriptChange = (checked: boolean | "indeterminate") =>
         updateSetting('isPartialTranscriptShown', checked === true);
-    };
 
-    const handleCurseWordChange = (checked: boolean | "indeterminate") => {
+
+    const handleCurseWordChange = (checked: boolean | "indeterminate") =>
         updateSetting('hideCurseWords', checked === true);
-    };
+
 
     return (
         <form>
-            <p className="text-sm text-muted-foreground mb-4">Once session has started, settings cannot be changed</p>
+            <Alert className="mb-4" variant="default">
+                <InfoIcon />
+                <AlertTitle>Changing settings</AlertTitle>
+                <AlertDescription>
+                    Once session has started, settings cannot be changed.
+                </AlertDescription>
+            </Alert>
             <FieldGroup>
                 <FieldSet disabled={isSessionActive}>
                     <FieldGroup>
-                        <span className='flex gap-1.5'>
+                        <span className='flex flex-col gap-5'>
                             <FieldSelect
                                 id='model'
                                 label='Model'
@@ -70,7 +78,7 @@ const Settings = ({ settings, setSettings, isSessionActive }: SettingsProps) => 
                                 onValueChange={handleDomainChange}
                             />
                         </span>
-                        <span className='flex gap-1.5'>
+                        <span className='flex flex-col gap-5'>
                             <FieldCheckbox
                                 id="filler"
                                 label="Remove filler words"
@@ -79,6 +87,7 @@ const Settings = ({ settings, setSettings, isSessionActive }: SettingsProps) => 
                                 defaultChecked={false}
                                 onCheckedChange={handleFilterWordsChange}
                                 disabled={isSessionActive}
+                                checkboxClassName="w-6 h-6"
                             />
 
                             <FieldCheckbox
@@ -86,9 +95,11 @@ const Settings = ({ settings, setSettings, isSessionActive }: SettingsProps) => 
                                 label="See partial transcript"
                                 checked={settings.isPartialTranscriptShown}
                                 name="partials"
-                                defaultChecked={false}
+                                defaultChecked={true}
                                 onCheckedChange={handlePartialTranscriptChange}
                                 disabled={isSessionActive}
+                                checkboxClassName="w-6 h-6"
+
                             />
 
                             <FieldCheckbox
@@ -99,9 +110,11 @@ const Settings = ({ settings, setSettings, isSessionActive }: SettingsProps) => 
                                 defaultChecked={false}
                                 onCheckedChange={handleCurseWordChange}
                                 disabled={isSessionActive}
+                                checkboxClassName="w-6 h-6"
+
                             />
                         </span>
-                        <span className='flex gap-1.5'>
+                        <span className='flex flex-col gap-5'>
                             <SpinButton
                                 value={settings.noSpeakers}
                                 onChange={(noSpeakers) => updateSetting('noSpeakers', noSpeakers)}
