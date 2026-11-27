@@ -234,7 +234,7 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
         logger.log("[AUDIO] - Recording stopped", '', <StopCircleIcon />);
 
         await stopTranscription()
-            .then(() => logger.log('[SPEECHMATICS] - Session stopped successfully', '', <CheckCircleIcon />))
+            .then(() => logger.log('[SPEECHMATICS] - Session stopped', '', <CheckCircleIcon />))
             .catch(() => logger.log('[SPEECHMATICS] - Session not stopped successfully', '', <XCircleIcon />));
     }, [stopRecording, stopTranscription]);
 

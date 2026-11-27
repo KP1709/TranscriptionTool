@@ -33,7 +33,7 @@ const Transcript = ({ segments, rawTranscript, isRecording, isSessionActive, spe
                 <div>
                     {!rawTranscript && !isSessionActive && (
                         <Marker>
-                            <MarkerContent>Start transcription...</MarkerContent>
+                            <MarkerContent>View and adjust the settings in sidebar. Press 'Start Transcribing' to activate session.</MarkerContent>
                         </Marker>
                     )}
                     {!rawTranscript && isSessionActive && (

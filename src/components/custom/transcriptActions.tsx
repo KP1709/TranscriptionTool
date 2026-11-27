@@ -11,6 +11,8 @@ type TranscriptActionsProps = {
     onStartRecording: () => void;
     onStopRecording: () => void;
     stopTranscribing: () => void;
+    stopSession: () => void;
+    sessionId: string | undefined;
 };
 
 const TranscriptActions = ({
@@ -21,16 +23,29 @@ const TranscriptActions = ({
     onStartRecording,
     onStopRecording,
     stopTranscribing,
+    stopSession,
+    sessionId
 }: TranscriptActionsProps) => {
 
     return (
         <div className='flex flex-row justify-items-center gap-4'>
-            <span className="flex flex-row justify-center">
+            <span>
                 <Button
                     className='cursor-pointer'
                     variant='default'
                     onClick={isRecording ? onStopRecording : onStartRecording}>
-                    {isSettingUp ? <SpinnerIcon /> : isRecording ? "Stop Transcribing" : "Start Transcribing"}
+                    {isSettingUp ? <SpinnerIcon /> : isRecording ? "Pause Transcribing" : "Start Transcribing"}
+                </Button>
+            </span>
+
+            <span>
+                <Button
+                    className='cursor-pointer'
+                    variant='default'
+                    disabled={!sessionId}
+                    onClick={() => { stopSession(); onStopRecording(); }}
+                >
+                    End Session
                 </Button>
             </span>
 

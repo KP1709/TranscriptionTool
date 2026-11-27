@@ -53,9 +53,9 @@ const Settings = ({ settings, setSettings, isSessionActive }: SettingsProps) => 
         <form>
             <Alert className="mb-4" variant="default">
                 <InfoIcon />
-                <AlertTitle>Changing settings</AlertTitle>
+                <AlertTitle>Modifying settings</AlertTitle>
                 <AlertDescription>
-                    Once session has started, settings cannot be changed.
+                    Once session has started, settings cannot be modified.
                 </AlertDescription>
             </Alert>
             <FieldGroup>

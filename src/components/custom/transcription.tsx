@@ -38,7 +38,7 @@ const Transcription = () => {
         isFilterWordsRemoved: false,
         noSpeakers: 2,
         speakerSensitivity: 0.5,
-        isPartialTranscriptShown: false,
+        isPartialTranscriptShown: true,
         hideCurseWords: true
     });
 
@@ -47,7 +47,9 @@ const Transcription = () => {
         start: startTranscribing,
         stop: stopTranscribing,
         segments,
-        isSessionActive
+        isSessionActive,
+        stopSession,
+        sessionId
     } = useLiveTranscript(liveTrancriptSettings);
 
     const { reset, start: startTimer, stop: stopTimer, minutes, seconds } = useCountdownTimer(120);
@@ -188,6 +190,8 @@ const Transcription = () => {
                     onStartRecording={handleStartRecording}
                     onStopRecording={handleStopRecording}
                     stopTranscribing={stopTranscribing}
+                    stopSession={stopSession}
+                    sessionId={sessionId}
                 />
             </div>
         </Layout>
