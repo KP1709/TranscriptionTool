@@ -1,9 +1,9 @@
-import FieldCheckbox from "../forms/FieldCheckbox";
+import FieldCheckbox from "@/components/custom/forms/FieldCheckbox";
+import FieldSelect from "@/components/custom/forms/FieldSelect";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { SpinButton } from "@/components/ui/spin-button";
-import FieldSelect from "../forms/FieldSelect";
-import type { TranscriptSettingsType, SessionState } from "@/types";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import type { TranscriptSettingsType, SessionState } from "@/types";
 import { InfoIcon } from "@phosphor-icons/react";
 
 type SettingsProps = {

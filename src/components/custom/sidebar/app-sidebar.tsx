@@ -4,9 +4,9 @@ import { Sidebar, SidebarContent, SidebarHeader } from "@/components/ui/sidebar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
-import LoggerConsole from "../TabScreens/logger";
-import Settings from "../TabScreens/settings";
-import Speaker from "../TabScreens/speaker";
+import LoggerConsole from "@/components/custom/TabScreens/logger";
+import Settings from "@/components/custom/TabScreens/settings";
+import Speaker from "@/components/custom/TabScreens/speaker";
 
 import type { TranscriptSegment, TranscriptSettingsType, SessionState } from "@/types";
 import { useIsMobile } from "@/hooks/use-mobile";

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { SpinnerIcon, TimerIcon } from "@phosphor-icons/react";
 
-import CountdownTimer from "./countdownTimer";
+import CountdownTimer from "@/components/custom/countdownTimer";
 import { type Dispatch, type SetStateAction } from "react";
 import type { SessionState } from "@/types";
 

@@ -1,10 +1,10 @@
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useEffect, useMemo, type Dispatch, type SetStateAction } from "react";
-import { getDefaultSpeakerLabel } from "../speakerBadge";
-import type { TranscriptSegment } from "@/types";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { InfoIcon } from "@phosphor-icons/react";
+import { getDefaultSpeakerLabel } from "@/components/custom/speakerBadge";
 import FieldInput from "@/components/custom/forms/FieldInput";
+import type { TranscriptSegment } from "@/types";
+import { InfoIcon } from "@phosphor-icons/react";
 
 type SpeakerProps = {
     noSpeakers: number;

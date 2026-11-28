@@ -11,11 +11,11 @@ import {
 } from "@phosphor-icons/react";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import AppSidebar from "./sidebar/app-sidebar";
-import Transcript from "./transcript";
-import TranscriptActions from "./transcriptActions";
-import Layout from "./sidebar/layout";
-import SaveTranscriptActions from "./saveTranscriptActions";
+import AppSidebar from "@/components/custom/sidebar/app-sidebar";
+import Transcript from "@/components/custom/transcript";
+import TranscriptActions from "@/components/custom/transcriptActions";
+import Layout from "@/components/custom/sidebar/layout";
+import SaveTranscriptActions from "@/components/custom/saveTranscriptActions";
 
 import { logger } from "@/lib/logger";
 import type { TranscriptSettingsType, SessionState } from "@/types";
