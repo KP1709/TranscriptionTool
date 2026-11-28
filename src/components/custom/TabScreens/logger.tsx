@@ -43,7 +43,7 @@ const LogDisplay = ({ logs }: { logs: LoggerEntry[]; }) => {
                                 </TraceCollapsibleTrigger>
                                 <TraceCollapsibleContent>
                                     {log.secondary.map((detail, detailIndex) => (
-                                        <pre key={detailIndex} className="overflow-x-hidden whitespace-pre-wrap wrap-break-word text-[0.8rem] text-slate-600">
+                                        <pre key={detailIndex} className="overflow-x-hidden whitespace-pre-wrap wrap-break-word text-[0.8rem] text-muted-foreground">
                                             {detail}
                                         </pre>
                                     ))}

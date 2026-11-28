@@ -15,7 +15,7 @@ import AppSidebar from "@/components/custom/sidebar/app-sidebar";
 import Transcript from "@/components/custom/transcript";
 import TranscriptActions from "@/components/custom/transcriptActions";
 import Layout from "@/components/custom/sidebar/layout";
-import SaveTranscriptActions from "@/components/custom/saveTranscriptActions";
+import SaveTranscriptActions from "@/components/custom/SaveTranscriptActions";
 
 import { logger } from "@/lib/logger";
 import type { TranscriptSettingsType, SessionState } from "@/types";
