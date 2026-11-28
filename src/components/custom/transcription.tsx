@@ -78,11 +78,13 @@ const Transcription = () => {
         const nextPermissionState = await requestPermission();
 
         if (nextPermissionState !== 'granted') {
+            setSessionState('microphone-error');
             logger.log('[AUDIO] - Microphone permission not granted', '', <MicrophoneSlashIcon />);
             return;
         }
 
         if (error) {
+            setSessionState('microphone-error');
             logger.log('[AUDIO] - Microphone error', `${error}`, <MicrophoneSlashIcon />);
             return;
         }
