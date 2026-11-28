@@ -2,14 +2,14 @@ import FieldCheckbox from "../forms/FieldCheckbox";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { SpinButton } from "@/components/ui/spin-button";
 import FieldSelect from "../forms/FieldSelect";
-import type { TranscriptSettingsType } from "@/types";
-import { Alert, AlertDescription, AlertTitle, } from "@/components/ui/alert";
+import type { TranscriptSettingsType, SessionState } from "@/types";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { InfoIcon } from "@phosphor-icons/react";
 
 type SettingsProps = {
     settings: TranscriptSettingsType;
     setSettings: (value: React.SetStateAction<TranscriptSettingsType>) => void;
-    isSessionActive: boolean;
+    sessionState: SessionState;
 };
 
 const models = [
@@ -23,7 +23,7 @@ const domains = [
     { label: 'Finance', value: 'finance' }
 ];
 
-const Settings = ({ settings, setSettings, isSessionActive }: SettingsProps) => {
+const Settings = ({ settings, setSettings, sessionState }: SettingsProps) => {
     const updateSetting = <K extends keyof TranscriptSettingsType>
         (field: K, value: TranscriptSettingsType[K]) => {
         setSettings((prev) => ({ ...prev, [field]: value }));
@@ -59,7 +59,7 @@ const Settings = ({ settings, setSettings, isSessionActive }: SettingsProps) => 
                 </AlertDescription>
             </Alert>
             <FieldGroup>
-                <FieldSet disabled={isSessionActive}>
+                <FieldSet disabled={sessionState !== 'ready'}>
                     <FieldGroup>
                         <span className='flex flex-col gap-5'>
                             <FieldSelect
@@ -86,7 +86,7 @@ const Settings = ({ settings, setSettings, isSessionActive }: SettingsProps) => 
                                 name="filler"
                                 defaultChecked={false}
                                 onCheckedChange={handleFilterWordsChange}
-                                disabled={isSessionActive}
+                                disabled={sessionState !== 'ready'}
                                 checkboxClassName="w-6 h-6"
                             />
 
@@ -97,7 +97,7 @@ const Settings = ({ settings, setSettings, isSessionActive }: SettingsProps) => 
                                 name="partials"
                                 defaultChecked={true}
                                 onCheckedChange={handlePartialTranscriptChange}
-                                disabled={isSessionActive}
+                                disabled={sessionState !== 'ready'}
                                 checkboxClassName="w-6 h-6"
 
                             />
@@ -109,7 +109,7 @@ const Settings = ({ settings, setSettings, isSessionActive }: SettingsProps) => 
                                 name="curse"
                                 defaultChecked={false}
                                 onCheckedChange={handleCurseWordChange}
-                                disabled={isSessionActive}
+                                disabled={sessionState !== 'ready'}
                                 checkboxClassName="w-6 h-6"
 
                             />

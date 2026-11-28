@@ -1,14 +1,14 @@
 import { Marker, MarkerContent } from "@/components/ui/marker";
 import SpeakerBadge from "@/components/custom/speakerBadge";
 import ViewportScrollWrapper from "@/components/ui/viewport-scroll-wrapper";
-import type { TranscriptSegment } from "@/types";
+import type { TranscriptSegment, SessionState } from "@/types";
 
 type TranscriptProps = {
     segments: TranscriptSegment[];
     rawTranscript: string;
     isRecording: boolean;
-    isSessionActive: boolean;
     speakerLabels: Record<string, string>;
+    sessionState: SessionState;
 };
 
 const formatTimestamp = (timestamp: number) => {
@@ -18,9 +18,9 @@ const formatTimestamp = (timestamp: number) => {
     return `${minutes}:${seconds}`;
 };
 
-const Transcript = ({ segments, rawTranscript, isRecording, isSessionActive, speakerLabels }: TranscriptProps) => {
+const Transcript = ({ segments, rawTranscript, isRecording, sessionState, speakerLabels }: TranscriptProps) => {
     const hasTranscriptStarted = segments.length > 0 || rawTranscript.trim().length > 0;
-    const shouldShowStoppedMessage = !isRecording && isSessionActive && hasTranscriptStarted;
+    const shouldShowStoppedMessage = !isRecording && sessionState !== 'ready' && hasTranscriptStarted;
 
     return (
         <div className="relative h-full min-h-0">
@@ -31,12 +31,12 @@ const Transcript = ({ segments, rawTranscript, isRecording, isSessionActive, spe
                 scrollDependencies={[segments.length, rawTranscript]}
             >
                 <div className="mr-3">
-                    {!rawTranscript && !isSessionActive && (
+                    {!rawTranscript && sessionState === 'ready' && (
                         <Marker>
                             <MarkerContent>View and adjust the settings in sidebar. Press 'Start Transcribing' to activate session.</MarkerContent>
                         </Marker>
                     )}
-                    {!rawTranscript && isSessionActive && (
+                    {!rawTranscript && sessionState !== 'ready' && (
                         <Marker>
                             <MarkerContent>Waiting for speech...</MarkerContent>
                         </Marker>

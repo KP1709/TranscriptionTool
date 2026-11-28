@@ -10,23 +10,23 @@ import {
     WarningCircleIcon
 } from "@phosphor-icons/react";
 
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "./sidebar/app-sidebar";
 import Transcript from "./transcript";
 import TranscriptActions from "./transcriptActions";
+import Layout from "./sidebar/layout";
+import SaveTranscriptActions from "./saveTranscriptActions";
 
 import { logger } from "@/lib/logger";
-import type { TranscriptSettingsType } from "@/types";
+import type { TranscriptSettingsType, SessionState } from "@/types";
 
 import useMicrophonePermissions from "@/hooks/useMicrophonePermissions";
 import useLiveTranscript from "@/hooks/useLiveTranscript";
 import useCountdownTimer from "@/hooks/useCountdownTimer";
 import useClipboard from "@/hooks/useClipboard";
 import useFileDownload from "@/hooks/useFileDownload";
-
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import Layout from "./sidebar/layout";
-import SaveTranscriptActions from "./SaveTranscriptActions";
 import { useIsMobile } from "@/hooks/use-mobile";
+
 
 const defaultTranscriptSettings: TranscriptSettingsType = {
     model: 'standard',
@@ -41,7 +41,7 @@ const defaultTranscriptSettings: TranscriptSettingsType = {
 
 const Transcription = () => {
     const [speakerLabels, setSpeakerLabels] = useState<Record<string, string>>({});
-    const [isSettingUp, setIsSettingUp] = useState<boolean | null>(null);
+    const [sessionState, setSessionState] = useState<SessionState>('ready');
     const [liveTrancriptSettings, setLiveTranscriptSettings] = useState(defaultTranscriptSettings);
 
     const {
@@ -49,7 +49,6 @@ const Transcription = () => {
         start: startTranscribing,
         stop: stopTranscribing,
         segments,
-        isSessionActive,
         stopSession,
         sessionId
     } = useLiveTranscript(liveTrancriptSettings);
@@ -75,7 +74,7 @@ const Transcription = () => {
             logger.log('[ACTION] - Timer has expired', 'Unable to start recording', <ClockCountdownIcon />);
             return;
         };
-        setIsSettingUp(true);
+        setSessionState('activate');
         const nextPermissionState = await requestPermission();
 
         if (nextPermissionState !== 'granted') {
@@ -90,52 +89,55 @@ const Transcription = () => {
 
         const isTranscriptionStart = await startTranscribing();
 
-        if (isTranscriptionStart) startTimer();
-
-        setIsSettingUp(false);
+        if (isTranscriptionStart) {
+            startTimer();
+            setSessionState('start-transcription');
+        }
     };
 
-    const handleStopRecording = () => stopTranscribing().then(() => stopTimer());
+    const handleStopRecording = () => stopTranscribing().then(() => { stopTimer(); setSessionState('pause-transcription'); });
 
     const handleRawTranscript = async (action: string) => {
-        if (!isSessionActive) return;
+        if (!sessionId) return;
         if (isDownloading) logger.log('[ACTION] - Downloading transcript in progress', '', <DownloadSimpleIcon />);
 
-        if (action === 'copy') {
-            try {
-                await copy(rawTranscript);
-                logger.log('[ACTION] - Copied transcript', '', <ClipboardTextIcon />);
-            } catch {
-                logger.log('[ACTION][COPY] - Error in copying transcript', String(copyError), <WarningCircleIcon />);
+        switch (action) {
+            case 'copy': {
+                try {
+                    await copy(rawTranscript);
+                    logger.log('[ACTION] - Copied transcript', '', <ClipboardTextIcon />);
+                } catch {
+                    logger.log('[ACTION][COPY] - Error in copying transcript', String(copyError), <WarningCircleIcon />);
+                }
+                return;
             }
-            return;
-        }
 
-        if (action === 'save-md') {
-            logger.log('[ACTION][SAVE] - Save transcript in markdown file', '', <FloppyDiskIcon />);
-            saveAsMarkdown(rawTranscript, 'transcript.md');
-            if (isError) logger.log('[ACTION][SAVE] - Error in saving markdown file', String(downloadError), <WarningCircleIcon />);
-            if (!isDownloading) logger.log('[ACTION][SAVE] - Transcript saved successfully', '', <CheckCircleIcon />);
-            return;
-        }
+            case 'save-md': {
+                logger.log('[ACTION][SAVE] - Save transcript in markdown file', '', <FloppyDiskIcon />);
+                saveAsMarkdown(rawTranscript, 'transcript.md');
+                if (isError) logger.log('[ACTION][SAVE] - Error in saving markdown file', String(downloadError), <WarningCircleIcon />);
+                if (!isDownloading) logger.log('[ACTION][SAVE] - Transcript saved successfully', '', <CheckCircleIcon />);
+                return;
+            }
 
-        if (action === 'save-txt') {
-            logger.log('[ACTION][SAVE] - Save transcript in text file', '', <FloppyDiskIcon />);
-            saveAsTxt(rawTranscript, 'transcript.txt');
-            if (isError) logger.log('[ACTION][SAVE] - Error in saving text file', String(downloadError), <WarningCircleIcon />);
-            if (!isDownloading) logger.log('[ACTION][SAVE] - Transcript saved successfully', '', <CheckCircleIcon />);
-            return;
-        }
+            case 'save-txt': {
+                logger.log('[ACTION][SAVE] - Save transcript in text file', '', <FloppyDiskIcon />);
+                saveAsTxt(rawTranscript, 'transcript.txt');
+                if (isError) logger.log('[ACTION][SAVE] - Error in saving text file', String(downloadError), <WarningCircleIcon />);
+                if (!isDownloading) logger.log('[ACTION][SAVE] - Transcript saved successfully', '', <CheckCircleIcon />);
+                return;
+            }
 
-        if (action === 'save-json') {
-            logger.log('[ACTION][SAVE] - Save transcript in JSON file', '', <FloppyDiskIcon />);
-            const transcriptData = {
-                segments: segments,
-                speakerLabels: speakerLabels
-            };
-            saveAsJson(transcriptData, 'transcript.json');
-            if (isError) logger.log('[ACTION][SAVE] - Error in saving JSON file', String(downloadError), <WarningCircleIcon />);
-            if (!isDownloading) logger.log('[ACTION][SAVE] - Transcript saved successfully', '', <CheckCircleIcon />);
+            case 'save-json': {
+                logger.log('[ACTION][SAVE] - Save transcript in JSON file', '', <FloppyDiskIcon />);
+                const transcriptData = {
+                    segments: segments,
+                    speakerLabels: speakerLabels
+                };
+                saveAsJson(transcriptData, 'transcript.json');
+                if (isError) logger.log('[ACTION][SAVE] - Error in saving JSON file', String(downloadError), <WarningCircleIcon />);
+                if (!isDownloading) logger.log('[ACTION][SAVE] - Transcript saved successfully', '', <CheckCircleIcon />);
+            }
         }
     };
 
@@ -149,7 +151,7 @@ const Transcription = () => {
                     setSpeakerLabels={setSpeakerLabels}
                     settings={liveTrancriptSettings}
                     setSettings={setLiveTranscriptSettings}
-                    isSessionActive={isSessionActive}
+                    sessionState={sessionState}
                 />
             }
         >
@@ -165,7 +167,7 @@ const Transcription = () => {
                         onSaveMarkdown={() => handleRawTranscript('save-md')}
                         onSaveTxt={() => handleRawTranscript('save-txt')}
                         onSaveJson={() => handleRawTranscript('save-json')}
-                        rawTranscript={rawTranscript}
+                        sessionState={sessionState}
                     />
                 </span>
             </header>
@@ -176,14 +178,13 @@ const Transcription = () => {
                     rawTranscript={rawTranscript}
                     isRecording={isRecording}
                     speakerLabels={speakerLabels}
-                    isSessionActive={isSessionActive}
+                    sessionState={sessionState}
                 />
             </div>
 
             <div className="sticky bottom-0 z-10 shrink-0 border-t bg-background p-2">
                 <TranscriptActions
                     isRecording={isRecording}
-                    isSettingUp={isSettingUp}
                     minutes={minutes}
                     seconds={seconds}
                     onStartRecording={handleStartRecording}
@@ -191,6 +192,8 @@ const Transcription = () => {
                     stopTranscribing={stopTranscribing}
                     stopSession={stopSession}
                     sessionId={sessionId}
+                    sessionState={sessionState}
+                    setSessionState={setSessionState}
                 />
             </div>
         </Layout>

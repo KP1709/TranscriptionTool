@@ -16,3 +16,11 @@ export type TranscriptSegment = {
     timestamp: number;
     partialText?: string | null;
 };
+
+export type SessionState =
+    | 'ready'
+    | 'activate'
+    | 'microphone-error'
+    | 'start-transcription'
+    | 'pause-transcription'
+    | 'stop-transcription';

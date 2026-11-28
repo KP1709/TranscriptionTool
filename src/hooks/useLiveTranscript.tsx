@@ -6,6 +6,7 @@ import type { TranscriptSegment, TranscriptSettingsType } from "@/types";
 import {
     CheckCircleIcon,
     InfoIcon,
+    PauseCircleIcon,
     PlayCircleIcon,
     PlugsConnectedIcon,
     PlugsIcon,
@@ -227,7 +228,7 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
         }
 
         stopRecording();
-        logger.log("[AUDIO] - Recording stopped", '', <StopCircleIcon />);
+        logger.log("[AUDIO] - Recording paused", '', <PauseCircleIcon />);
     }, [isRecording, stopRecording]);
 
     const stopSession = useCallback(async () => {

@@ -8,7 +8,7 @@ import LoggerConsole from "../TabScreens/logger";
 import Settings from "../TabScreens/settings";
 import Speaker from "../TabScreens/speaker";
 
-import type { TranscriptSegment, TranscriptSettingsType } from "@/types";
+import type { TranscriptSegment, TranscriptSettingsType, SessionState } from "@/types";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 type AppSidebarProps = {
@@ -18,7 +18,7 @@ type AppSidebarProps = {
     setSpeakerLabels: Dispatch<SetStateAction<Record<string, string>>>;
     settings: TranscriptSettingsType;
     setSettings: (value: SetStateAction<TranscriptSettingsType>) => void;
-    isSessionActive: boolean;
+    sessionState: SessionState;
 };
 
 const AppSidebar = ({
@@ -28,7 +28,7 @@ const AppSidebar = ({
     setSpeakerLabels,
     settings,
     setSettings,
-    isSessionActive,
+    sessionState,
 }: AppSidebarProps) => {
     const isMobile = useIsMobile();
 
@@ -64,7 +64,7 @@ const AppSidebar = ({
                             <Settings
                                 settings={settings}
                                 setSettings={setSettings}
-                                isSessionActive={isSessionActive}
+                                sessionState={sessionState}
                             />
                         </TabsContent>
                     </div>

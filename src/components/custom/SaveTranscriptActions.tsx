@@ -10,7 +10,7 @@ type SaveTranscriptActionsProps = {
     onSaveMarkdown: () => void;
     onSaveTxt: () => void;
     onSaveJson: () => void;
-    rawTranscript: string;
+    sessionState: string;
 };
 
 const SaveTranscriptActions = ({
@@ -18,7 +18,7 @@ const SaveTranscriptActions = ({
     onSaveMarkdown,
     onSaveTxt,
     onSaveJson,
-    rawTranscript
+    sessionState
 }: SaveTranscriptActionsProps) => {
     const isMobile = useIsMobile();
     const dropdownItems = [
@@ -28,9 +28,9 @@ const SaveTranscriptActions = ({
     ];
 
     return (
-        <ButtonGroup className={!rawTranscript ? 'cursor-not-allowed' : ''}>
+        <ButtonGroup className={sessionState === 'ready' ? 'cursor-not-allowed' : ''}>
             <Button
-                disabled={!rawTranscript}
+                disabled={sessionState === 'ready'}
                 variant='secondary'
                 onClick={() => onCopyTranscript()}
                 className='cursor-pointer'
@@ -41,7 +41,7 @@ const SaveTranscriptActions = ({
             <DropdownMenu closeParentOnEsc>
                 <DropdownMenuTrigger render={
                     <Button
-                        disabled={!rawTranscript}
+                        disabled={sessionState === 'ready'}
                         variant='secondary'
                         size='icon'
                         className='cursor-pointer'>

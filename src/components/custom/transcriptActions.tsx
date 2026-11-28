@@ -2,11 +2,11 @@ import { Button } from "@/components/ui/button";
 import { SpinnerIcon, TimerIcon } from "@phosphor-icons/react";
 
 import CountdownTimer from "./countdownTimer";
-import { useState } from "react";
+import { type Dispatch, type SetStateAction } from "react";
+import type { SessionState } from "@/types";
 
 type TranscriptActionsProps = {
     isRecording: boolean;
-    isSettingUp?: boolean | null;
     minutes: number;
     seconds: number;
     onStartRecording: () => void;
@@ -14,20 +14,22 @@ type TranscriptActionsProps = {
     stopTranscribing: () => void;
     stopSession: () => Promise<void>;
     sessionId: string | undefined;
+    sessionState: SessionState;
+    setSessionState: Dispatch<SetStateAction<SessionState>>;
 };
 
 const TranscriptActions = ({
     isRecording,
-    isSettingUp = false,
     minutes,
     seconds,
     onStartRecording,
     onStopRecording,
     stopTranscribing,
     stopSession,
-    sessionId
+    sessionId,
+    sessionState,
+    setSessionState
 }: TranscriptActionsProps) => {
-    const [hasSessionEnded, setHasSessionEnded] = useState(false);
 
     return (
         <div className='flex flex-row justify-items-center gap-4'>
@@ -35,9 +37,9 @@ const TranscriptActions = ({
                 <Button
                     className='cursor-pointer'
                     variant='default'
-                    disabled={hasSessionEnded}
+                    disabled={sessionState === 'stop-transcription'}
                     onClick={isRecording ? onStopRecording : onStartRecording}>
-                    {isSettingUp ? <SpinnerIcon /> : isRecording ? "Pause Transcribing" : "Start Transcribing"}
+                    {sessionState === 'activate' ? <SpinnerIcon /> : isRecording ? "Pause Transcribing" : "Start Transcribing"}
                 </Button>
             </span>
 
@@ -48,7 +50,7 @@ const TranscriptActions = ({
                     disabled={!sessionId}
                     onClick={() => {
                         onStopRecording();
-                        stopSession().then(() => setHasSessionEnded(true));
+                        stopSession().then(() => setSessionState('stop-transcription'));
                     }}>
                     End Session
                 </Button>
