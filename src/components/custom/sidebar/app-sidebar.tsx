@@ -60,7 +60,7 @@ const AppSidebar = ({
                             <LoggerConsole />
                         </TabsContent>
 
-                        <TabsContent value="settings" className="min-h-0 flex-1 overflow-y-auto">
+                        <TabsContent value="settings" className="min-h-0 flex-1">
                             <Settings
                                 settings={settings}
                                 setSettings={setSettings}

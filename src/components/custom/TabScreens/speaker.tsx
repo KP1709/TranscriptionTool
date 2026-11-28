@@ -57,15 +57,15 @@ const Speaker = ({ noSpeakers, segments, setSpeakerLabels, speakerLabels }: Spea
     };
 
     return (
-        <>
-            <Alert className="mb-2" variant="default">
+        <div className="flex h-full min-h-0 flex-col    ">
+            <Alert className="mb-2 shrink-0" variant="default">
                 <InfoIcon />
                 <AlertTitle>Updating speaker name</AlertTitle>
                 <AlertDescription>
                     Speaker names can be updated during the session.
                 </AlertDescription>
             </Alert>
-            <ScrollArea className='h-full min-h-0'>
+            <ScrollArea className="min-h-0 flex-1 pr-3">
                 {speakerCodes.map((speakerCode) => (
                     <FieldInput
                         key={speakerCode}
@@ -78,7 +78,7 @@ const Speaker = ({ noSpeakers, segments, setSpeakerLabels, speakerLabels }: Spea
                     />
                 ))}
             </ScrollArea>
-        </>
+        </div>
     );
 };
 

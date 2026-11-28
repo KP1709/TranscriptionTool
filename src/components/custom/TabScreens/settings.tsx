@@ -3,6 +3,7 @@ import FieldSelect from "@/components/custom/forms/FieldSelect";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { SpinButton } from "@/components/ui/spin-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import type { TranscriptSettingsType, SessionState } from "@/types";
 import { InfoIcon } from "@phosphor-icons/react";
 
@@ -50,101 +51,103 @@ const Settings = ({ settings, setSettings, sessionState }: SettingsProps) => {
 
 
     return (
-        <form>
-            <Alert className="mb-4" variant="default">
+        <form className="flex h-full min-h-0 flex-col">
+            <Alert className="mb-4 shrink-0" variant="default">
                 <InfoIcon />
                 <AlertTitle>Modifying settings</AlertTitle>
                 <AlertDescription>
                     Once session has started, settings cannot be modified.
                 </AlertDescription>
             </Alert>
-            <FieldGroup>
-                <FieldSet disabled={sessionState !== 'ready'}>
-                    <FieldGroup>
-                        <span className='flex flex-col gap-5'>
-                            <FieldSelect
-                                id='model'
-                                label='Model'
-                                items={models}
-                                value={settings.model}
-                                onValueChange={handleModelChange}
-                            />
-                            <FieldSelect
-                                key={2}
-                                id='domain'
-                                label='Domain'
-                                items={domains}
-                                value={settings.domain}
-                                onValueChange={handleDomainChange}
-                            />
-                        </span>
-                        <span className='flex flex-col gap-5'>
-                            <FieldCheckbox
-                                id="filler"
-                                label="Remove filler words"
-                                checked={settings.isFilterWordsRemoved}
-                                name="filler"
-                                defaultChecked={false}
-                                onCheckedChange={handleFilterWordsChange}
-                                disabled={sessionState !== 'ready'}
-                                checkboxClassName="w-6 h-6"
-                            />
+            <ScrollArea className="min-h-0 flex-1 pr-3">
+                <FieldGroup>
+                    <FieldSet disabled={sessionState !== 'ready'}>
+                        <FieldGroup>
+                            <span className='flex flex-col gap-5'>
+                                <FieldSelect
+                                    id='model'
+                                    label='Model'
+                                    items={models}
+                                    value={settings.model}
+                                    onValueChange={handleModelChange}
+                                />
+                                <FieldSelect
+                                    key={2}
+                                    id='domain'
+                                    label='Domain'
+                                    items={domains}
+                                    value={settings.domain}
+                                    onValueChange={handleDomainChange}
+                                />
+                            </span>
+                            <span className='flex flex-col gap-5'>
+                                <FieldCheckbox
+                                    id="filler"
+                                    label="Remove filler words"
+                                    checked={settings.isFilterWordsRemoved}
+                                    name="filler"
+                                    defaultChecked={false}
+                                    onCheckedChange={handleFilterWordsChange}
+                                    disabled={sessionState !== 'ready'}
+                                    checkboxClassName="w-6 h-6"
+                                />
 
-                            <FieldCheckbox
-                                id="partials"
-                                label="See partial transcript"
-                                checked={settings.isPartialTranscriptShown}
-                                name="partials"
-                                defaultChecked={true}
-                                onCheckedChange={handlePartialTranscriptChange}
-                                disabled={sessionState !== 'ready'}
-                                checkboxClassName="w-6 h-6"
+                                <FieldCheckbox
+                                    id="partials"
+                                    label="See partial transcript"
+                                    checked={settings.isPartialTranscriptShown}
+                                    name="partials"
+                                    defaultChecked={true}
+                                    onCheckedChange={handlePartialTranscriptChange}
+                                    disabled={sessionState !== 'ready'}
+                                    checkboxClassName="w-6 h-6"
 
-                            />
+                                />
 
-                            <FieldCheckbox
-                                id="curse"
-                                label="Hide curse words"
-                                checked={settings.hideCurseWords}
-                                name="curse"
-                                defaultChecked={false}
-                                onCheckedChange={handleCurseWordChange}
-                                disabled={sessionState !== 'ready'}
-                                checkboxClassName="w-6 h-6"
+                                <FieldCheckbox
+                                    id="curse"
+                                    label="Hide curse words"
+                                    checked={settings.hideCurseWords}
+                                    name="curse"
+                                    defaultChecked={false}
+                                    onCheckedChange={handleCurseWordChange}
+                                    disabled={sessionState !== 'ready'}
+                                    checkboxClassName="w-6 h-6"
 
-                            />
-                        </span>
-                        <span className='flex flex-col gap-5'>
-                            <SpinButton
-                                value={settings.noSpeakers}
-                                onChange={(noSpeakers) => updateSetting('noSpeakers', noSpeakers)}
-                                min={2}
-                                max={10}
-                                step={1}
-                                label='Speakers'
-                            />
+                                />
+                            </span>
+                            <span className='flex flex-col gap-5'>
+                                <SpinButton
+                                    value={settings.noSpeakers}
+                                    onChange={(noSpeakers) => updateSetting('noSpeakers', noSpeakers)}
+                                    min={2}
+                                    max={10}
+                                    step={1}
+                                    label='Speakers'
+                                />
 
-                            <SpinButton
-                                value={settings.maxDelay}
-                                onChange={(maxDelay) => updateSetting('maxDelay', maxDelay)}
-                                min={0.7}
-                                max={4}
-                                step={0.1}
-                                label='Delay'
-                            />
+                                <SpinButton
+                                    value={settings.maxDelay}
+                                    onChange={(maxDelay) => updateSetting('maxDelay', maxDelay)}
+                                    min={0.7}
+                                    max={4}
+                                    step={0.1}
+                                    label='Delay'
+                                />
 
-                            <SpinButton
-                                value={settings.speakerSensitivity}
-                                onChange={(speakerSensitivity) => updateSetting('speakerSensitivity', speakerSensitivity)}
-                                min={0.4}
-                                max={1.0}
-                                step={0.1}
-                                label='Sensitivity'
-                            />
-                        </span>
-                    </FieldGroup>
-                </FieldSet>
-            </FieldGroup>
+                                <SpinButton
+                                    value={settings.speakerSensitivity}
+                                    onChange={(speakerSensitivity) => updateSetting('speakerSensitivity', speakerSensitivity)}
+                                    min={0.4}
+                                    max={1.0}
+                                    step={0.1}
+                                    label='Sensitivity'
+                                />
+                            </span>
+                        </FieldGroup>
+                    </FieldSet>
+                </FieldGroup>
+            </ScrollArea>
         </form>
     );
 };

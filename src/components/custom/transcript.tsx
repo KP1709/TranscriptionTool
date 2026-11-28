@@ -66,7 +66,7 @@ const Transcript = ({ segments, rawTranscript, isRecording, sessionState, speake
                     {rawTranscript && segments.map(({ id, speaker, timestamp, partialText, text }, index) => (
                         <div key={id} className="mb-4">
                             <SpeakerBadge speakerCode={speaker} customLabel={speakerLabels[speaker]} timestamp={formatTimestamp(timestamp)} />
-                            <p>
+                            <p className="ml-5">
                                 <span>{text}</span>
                                 {index === segments.length - 1 && partialText && (
                                     <span className="font-extrabold"> {partialText}</span>
