@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { SpinnerIcon, TimerIcon } from "@phosphor-icons/react";
 
 import CountdownTimer from "./countdownTimer";
+import { useState } from "react";
 
 type TranscriptActionsProps = {
     isRecording: boolean;
@@ -11,7 +12,7 @@ type TranscriptActionsProps = {
     onStartRecording: () => void;
     onStopRecording: () => void;
     stopTranscribing: () => void;
-    stopSession: () => void;
+    stopSession: () => Promise<void>;
     sessionId: string | undefined;
 };
 
@@ -26,6 +27,7 @@ const TranscriptActions = ({
     stopSession,
     sessionId
 }: TranscriptActionsProps) => {
+    const [hasSessionEnded, setHasSessionEnded] = useState(false);
 
     return (
         <div className='flex flex-row justify-items-center gap-4'>
@@ -33,6 +35,7 @@ const TranscriptActions = ({
                 <Button
                     className='cursor-pointer'
                     variant='default'
+                    disabled={hasSessionEnded}
                     onClick={isRecording ? onStopRecording : onStartRecording}>
                     {isSettingUp ? <SpinnerIcon /> : isRecording ? "Pause Transcribing" : "Start Transcribing"}
                 </Button>
@@ -43,8 +46,10 @@ const TranscriptActions = ({
                     className='cursor-pointer'
                     variant='default'
                     disabled={!sessionId}
-                    onClick={() => { stopSession(); onStopRecording(); }}
-                >
+                    onClick={() => {
+                        onStopRecording();
+                        stopSession().then(() => setHasSessionEnded(true));
+                    }}>
                     End Session
                 </Button>
             </span>

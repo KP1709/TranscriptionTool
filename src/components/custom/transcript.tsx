@@ -25,12 +25,12 @@ const Transcript = ({ segments, rawTranscript, isRecording, isSessionActive, spe
     return (
         <div className="relative h-full min-h-0">
             <ViewportScrollWrapper
-                className="h-full min-h-0 pr-3"
+                className="h-full min-h-0"
                 scrollAreaClassName="h-full"
                 showScrollToBottomButton
                 scrollDependencies={[segments.length, rawTranscript]}
             >
-                <div>
+                <div className="mr-3">
                     {!rawTranscript && !isSessionActive && (
                         <Marker>
                             <MarkerContent>View and adjust the settings in sidebar. Press 'Start Transcribing' to activate session.</MarkerContent>

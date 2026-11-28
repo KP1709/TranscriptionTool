@@ -153,6 +153,7 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
             }
 
             if (!sessionId) {
+                logger.log('[SERVER][Token]', 'Generating token', <InfoIcon />);
                 const response = await fetch(
                     import.meta.env.VITE_JWT_TOKEN_URL
                     // 'http://localhost:3001/api/speechmatics-token' <-- Local server

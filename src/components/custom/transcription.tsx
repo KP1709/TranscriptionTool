@@ -28,19 +28,21 @@ import Layout from "./sidebar/layout";
 import SaveTranscriptActions from "./SaveTranscriptActions";
 import { useIsMobile } from "@/hooks/use-mobile";
 
+const defaultTranscriptSettings: TranscriptSettingsType = {
+    model: 'standard',
+    maxDelay: 0.7,
+    domain: 'general',
+    isFilterWordsRemoved: false,
+    noSpeakers: 2,
+    speakerSensitivity: 0.5,
+    isPartialTranscriptShown: true,
+    hideCurseWords: true
+};
+
 const Transcription = () => {
     const [speakerLabels, setSpeakerLabels] = useState<Record<string, string>>({});
     const [isSettingUp, setIsSettingUp] = useState<boolean | null>(null);
-    const [liveTrancriptSettings, setLiveTranscriptSettings] = useState<TranscriptSettingsType>({
-        model: 'standard',
-        maxDelay: 0.7,
-        domain: 'general',
-        isFilterWordsRemoved: false,
-        noSpeakers: 2,
-        speakerSensitivity: 0.5,
-        isPartialTranscriptShown: true,
-        hideCurseWords: true
-    });
+    const [liveTrancriptSettings, setLiveTranscriptSettings] = useState(defaultTranscriptSettings);
 
     const {
         isRecording,
@@ -93,10 +95,7 @@ const Transcription = () => {
         setIsSettingUp(false);
     };
 
-    const handleStopRecording = () => {
-        stopTranscribing();
-        stopTimer();
-    };
+    const handleStopRecording = () => stopTranscribing().then(() => stopTimer());
 
     const handleRawTranscript = async (action: string) => {
         if (!isSessionActive) return;
@@ -166,7 +165,7 @@ const Transcription = () => {
                         onSaveMarkdown={() => handleRawTranscript('save-md')}
                         onSaveTxt={() => handleRawTranscript('save-txt')}
                         onSaveJson={() => handleRawTranscript('save-json')}
-                        isSessionActive={isSessionActive}
+                        rawTranscript={rawTranscript}
                     />
                 </span>
             </header>
