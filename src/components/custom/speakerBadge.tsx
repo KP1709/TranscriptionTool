@@ -39,7 +39,7 @@ export const getSpeakerDisplayName = (speakerCode: string, customLabel?: string)
 
 const SpeakerBadge = ({ speakerCode, customLabel, timestamp }: { speakerCode: string; customLabel?: string; timestamp: string; }) => (
     <div className="flex items-center gap-3 mb-3">
-        <Badge className={`text-[12px] bg-transparent light:text-slate-950 dark:text-white border-2 p-3 ${getSpeakerBorderColor(speakerCode)}`}>
+        <Badge className={`text-[12px] bg-transparent text-slate-950 dark:text-white border-2 p-3 ${getSpeakerBorderColor(speakerCode)}`}>
             {getSpeakerDisplayName(speakerCode, customLabel)}
         </Badge>
 
