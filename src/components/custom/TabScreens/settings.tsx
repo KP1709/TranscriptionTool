@@ -50,7 +50,6 @@ const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionS
         }
     };
 
-
     const handleFilterWordsChange = (checked: boolean | "indeterminate") =>
         updateSetting('isFilterWordsRemoved', checked === true);
 
@@ -74,14 +73,15 @@ const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionS
             </Alert>
             <ScrollArea className="min-h-0 flex-1 pr-3">
                 <FieldGroup>
-                    <FieldSelect
-                        id='audio-source'
-                        label='Audio source'
-                        items={audioSources}
-                        value={audioSource}
-                        onValueChange={handleAudioSourceChange}
-                        disabled={sessionState !== 'ready'}
-                    />
+                    {typeof navigator.mediaDevices.getDisplayMedia === "function" &&
+                        <FieldSelect
+                            id='audio-source'
+                            label='Audio source'
+                            items={audioSources}
+                            value={audioSource}
+                            onValueChange={handleAudioSourceChange}
+                            disabled={sessionState !== 'ready'}
+                        />}
                     <FieldSet disabled={sessionState !== 'ready'}>
                         <FieldGroup>
                             <span className='flex flex-col gap-5'>
