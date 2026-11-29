@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRealtimeTranscription, useRealtimeEventListener, } from "@speechmatics/real-time-client-react";
 import { usePCMAudioRecorderContext, usePCMAudioListener, } from "@speechmatics/browser-audio-input-react";
 import { logger } from "@/lib/logger";
-import type { TranscriptSegment, TranscriptSettingsType } from "@/types";
+import useTabAudioCapture from "@/hooks/useTabAudioCapture";
+import type { AudioSource, TranscriptSegment, TranscriptSettingsType } from "@/types";
 import {
     CheckCircleIcon,
     InfoIcon,
@@ -43,7 +44,20 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
 
     const isSessionActive = Boolean(sessionId) && socketState !== 'closed';
 
-    const { startRecording, stopRecording, isRecording } = usePCMAudioRecorderContext();
+    const {
+        startRecording,
+        stopRecording,
+        isRecording: isMicrophoneRecording
+    } = usePCMAudioRecorderContext();
+    const {
+        isRecording: isTabRecording,
+        prepare: prepareTabCapture,
+        start: startTabCapture,
+        pause: pauseTabCapture,
+        stop: stopTabCapture
+    } = useTabAudioCapture(sendAudio, SAMPLE_RATE);
+    const activeSourceRef = useRef<AudioSource | null>(null);
+    const isRecording = isMicrophoneRecording || isTabRecording;
 
     useEffect(() => {
         if (!socketState) return;
@@ -146,11 +160,17 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
         sendAudio(audioFloat32ArrayCopy);
     });
 
-    const start = useCallback(async () => {
+    const start = useCallback(async (source: AudioSource) => {
         try {
             if (isRecording) {
                 logger.log('[AUDIO] - Recording already active', '', <InfoIcon />);
                 return true;
+            }
+
+            if (source === "tab") {
+                await prepareTabCapture();
+            } else {
+                await stopTabCapture();
             }
 
             if (!sessionId) {
@@ -160,11 +180,16 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
                     // 'http://localhost:3001/api/speechmatics-token' <-- Local server
                 );
 
+                if (!response.ok) {
+                    logger.log('[SERVER][Token]', 'Token request failed', <XCircleIcon />);
+                    throw new Error(`Token request failed with status ${response.status}`);
+                }
+
                 const { jwt } = await response.json();
 
                 if (!jwt) {
                     logger.log('[SERVER][Token]', 'Token not valid or generated', <XCircleIcon />);
-                    return false;
+                    throw new Error("Token was not returned by the server.");
                 }
                 logger.log('[SERVER][Token]', 'Token generated successfully', <CheckCircleIcon />);
 
@@ -195,15 +220,27 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
                 logger.log('[SPEECHMATICS] - Session started', '', <PlugsConnectedIcon />);
             }
 
-            await startRecording({
-                recordingOptions: { sampleRate: SAMPLE_RATE }
-            });
+            if (source === "microphone") {
+                await startRecording({
+                    recordingOptions: { sampleRate: SAMPLE_RATE }
+                });
+                activeSourceRef.current = "microphone";
+            } else {
+                await startTabCapture();
+                activeSourceRef.current = "tab";
+            }
 
             logger.log("[AUDIO] - Recording started", '', <PlayCircleIcon />);
             return true;
         } catch (err) {
+            if (source === "tab") {
+                await stopTabCapture().catch((cleanupError) => {
+                    const message = cleanupError instanceof Error ? cleanupError.message : String(cleanupError);
+                    logger.log('[AUDIO][TAB] - Unable to clean up failed tab capture', message, <XCircleIcon />);
+                });
+            }
             const errorMessage = err instanceof Error ? err.message : String(err);
-            logger.log('[SPEECHMATICS] - Transcription failed', errorMessage, <XCircleIcon />);
+            logger.log('[SPEECHMATICS][START] - Failed to start transcription', errorMessage, <XCircleIcon />);
             return false;
         }
     }, [
@@ -211,11 +248,13 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
         isRecording,
         startTranscription,
         startRecording,
+        prepareTabCapture,
+        startTabCapture,
+        stopTabCapture,
         domain,
         isFilterWordsRemoved,
         model,
         maxDelay,
-        isFilterWordsRemoved,
         noSpeakers,
         speakerSensitivity,
         isPartialTranscriptShown
@@ -227,18 +266,30 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
             return;
         }
 
-        stopRecording();
+        if (activeSourceRef.current === "microphone") {
+            stopRecording();
+        } else if (activeSourceRef.current === "tab") {
+            await pauseTabCapture();
+        }
+        activeSourceRef.current = null;
         logger.log("[AUDIO] - Recording paused", '', <PauseCircleIcon />);
-    }, [isRecording, stopRecording]);
+    }, [isRecording, pauseTabCapture, stopRecording]);
 
     const stopSession = useCallback(async () => {
-        stopRecording();
+        if (activeSourceRef.current === "microphone" || isMicrophoneRecording) {
+            stopRecording();
+        }
+        activeSourceRef.current = null;
+        await stopTabCapture().catch((error) => {
+            const message = error instanceof Error ? error.message : String(error);
+            logger.log('[AUDIO][TAB] - Unable to stop tab capture', message, <XCircleIcon />);
+        });
         logger.log("[AUDIO] - Recording stopped", '', <StopCircleIcon />);
 
         await stopTranscription()
             .then(() => logger.log('[SPEECHMATICS] - Session stopped', '', <CheckCircleIcon />))
             .catch(() => logger.log('[SPEECHMATICS] - Session not stopped successfully', '', <XCircleIcon />));
-    }, [stopRecording, stopTranscription]);
+    }, [isMicrophoneRecording, stopRecording, stopTabCapture, stopTranscription]);
 
     return {
         socketState,

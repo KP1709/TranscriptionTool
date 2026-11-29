@@ -4,14 +4,21 @@ import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { SpinButton } from "@/components/ui/spin-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type { TranscriptSettingsType, SessionState } from "@/types";
+import type { AudioSource, TranscriptSettingsType, SessionState } from "@/types";
 import { InfoIcon } from "@phosphor-icons/react";
 
 type SettingsProps = {
+    audioSource: AudioSource;
+    setAudioSource: (source: AudioSource) => void;
     settings: TranscriptSettingsType;
     setSettings: (value: React.SetStateAction<TranscriptSettingsType>) => void;
     sessionState: SessionState;
 };
+
+const audioSources = [
+    { label: 'Microphone', value: 'microphone' },
+    { label: 'Browser tab audio', value: 'tab' },
+];
 
 const models = [
     { label: 'Standard', value: 'standard' },
@@ -24,7 +31,7 @@ const domains = [
     { label: 'Finance', value: 'finance' }
 ];
 
-const Settings = ({ settings, setSettings, sessionState }: SettingsProps) => {
+const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionState }: SettingsProps) => {
     const updateSetting = <K extends keyof TranscriptSettingsType>
         (field: K, value: TranscriptSettingsType[K]) => {
         setSettings((prev) => ({ ...prev, [field]: value }));
@@ -36,6 +43,12 @@ const Settings = ({ settings, setSettings, sessionState }: SettingsProps) => {
 
     const handleDomainChange = (value: string) =>
         updateSetting('domain', value as TranscriptSettingsType['domain']);
+
+    const handleAudioSourceChange = (value: string) => {
+        if (value === 'microphone' || value === 'tab') {
+            setAudioSource(value);
+        }
+    };
 
 
     const handleFilterWordsChange = (checked: boolean | "indeterminate") =>
@@ -61,6 +74,14 @@ const Settings = ({ settings, setSettings, sessionState }: SettingsProps) => {
             </Alert>
             <ScrollArea className="min-h-0 flex-1 pr-3">
                 <FieldGroup>
+                    <FieldSelect
+                        id='audio-source'
+                        label='Audio source'
+                        items={audioSources}
+                        value={audioSource}
+                        onValueChange={handleAudioSourceChange}
+                        disabled={sessionState !== 'ready'}
+                    />
                     <FieldSet disabled={sessionState !== 'ready'}>
                         <FieldGroup>
                             <span className='flex flex-col gap-5'>

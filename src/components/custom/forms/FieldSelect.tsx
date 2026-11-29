@@ -22,6 +22,7 @@ type FieldSelectProps = {
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
+    disabled?: boolean;
     placeholder?: string;
     className?: string;
     triggerClassName?: string;
@@ -35,6 +36,7 @@ const FieldSelect = ({
     value,
     defaultValue,
     onValueChange,
+    disabled = false,
     placeholder = "Select an option",
     className,
     triggerClassName,
@@ -47,7 +49,12 @@ const FieldSelect = ({
     return (
         <Field className={className}>
             <FieldLabel htmlFor={id}>{label}</FieldLabel>
-            <Select value={value} defaultValue={defaultValue} onValueChange={handleValueChange}>
+            <Select
+                value={value}
+                defaultValue={defaultValue}
+                onValueChange={handleValueChange}
+                disabled={disabled}
+            >
                 <SelectTrigger id={id} className={`${triggerClassName} bg-white`}>
                     <SelectValue placeholder={placeholder} />
                 </SelectTrigger>

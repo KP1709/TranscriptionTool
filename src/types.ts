@@ -9,6 +9,8 @@ export type TranscriptSettingsType = {
     hideCurseWords: boolean;
 };
 
+export type AudioSource = 'microphone' | 'tab';
+
 export type TranscriptSegment = {
     id: string;
     speaker: string;

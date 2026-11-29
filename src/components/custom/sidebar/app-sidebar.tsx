@@ -9,7 +9,7 @@ import LoggerConsole from "@/components/custom/TabScreens/logger";
 import Settings from "@/components/custom/TabScreens/settings";
 import Speaker from "@/components/custom/TabScreens/speaker";
 
-import type { TranscriptSegment, TranscriptSettingsType, SessionState } from "@/types";
+import type { AudioSource, TranscriptSegment, TranscriptSettingsType, SessionState } from "@/types";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 
@@ -20,6 +20,8 @@ type AppSidebarProps = {
     segments: TranscriptSegment[];
     speakerLabels: Record<string, string>;
     setSpeakerLabels: Dispatch<SetStateAction<Record<string, string>>>;
+    audioSource: AudioSource;
+    setAudioSource: (source: AudioSource) => void;
     settings: TranscriptSettingsType;
     setSettings: (value: SetStateAction<TranscriptSettingsType>) => void;
     sessionState: SessionState;
@@ -30,6 +32,8 @@ const AppSidebar = ({
     segments,
     speakerLabels,
     setSpeakerLabels,
+    audioSource,
+    setAudioSource,
     settings,
     setSettings,
     sessionState,
@@ -90,6 +94,8 @@ const AppSidebar = ({
 
                         <TabsContent value="settings" className="min-h-0 flex-1">
                             <Settings
+                                audioSource={audioSource}
+                                setAudioSource={setAudioSource}
                                 settings={settings}
                                 setSettings={setSettings}
                                 sessionState={sessionState}

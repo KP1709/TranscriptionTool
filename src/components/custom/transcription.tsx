@@ -18,7 +18,7 @@ import Layout from "@/components/custom/sidebar/layout";
 import SaveTranscriptActions from "@/components/custom/SaveTranscriptActions";
 
 import { logger } from "@/lib/logger";
-import type { TranscriptSettingsType, SessionState } from "@/types";
+import type { AudioSource, TranscriptSettingsType, SessionState } from "@/types";
 
 import useMicrophonePermissions from "@/hooks/useMicrophonePermissions";
 import useLiveTranscript from "@/hooks/useLiveTranscript";
@@ -43,6 +43,7 @@ const Transcription = () => {
     const [speakerLabels, setSpeakerLabels] = useState<Record<string, string>>({});
     const [sessionState, setSessionState] = useState<SessionState>('ready');
     const [liveTrancriptSettings, setLiveTranscriptSettings] = useState(defaultTranscriptSettings);
+    const [audioSource, setAudioSource] = useState<AudioSource>('microphone');
 
     const {
         isRecording,
@@ -75,25 +76,30 @@ const Transcription = () => {
             return;
         };
         setSessionState('activate');
-        const nextPermissionState = await requestPermission();
 
-        if (nextPermissionState !== 'granted') {
-            setSessionState('microphone-error');
-            logger.log('[AUDIO] - Microphone permission not granted', '', <MicrophoneSlashIcon />);
-            return;
+        if (audioSource === 'microphone') {
+            const nextPermissionState = await requestPermission();
+
+            if (nextPermissionState !== 'granted') {
+                setSessionState('microphone-error');
+                logger.log('[AUDIO] - Microphone permission not granted', '', <MicrophoneSlashIcon />);
+                return;
+            }
+
+            if (error) {
+                setSessionState('microphone-error');
+                logger.log('[AUDIO] - Microphone error', `${error}`, <MicrophoneSlashIcon />);
+                return;
+            }
         }
 
-        if (error) {
-            setSessionState('microphone-error');
-            logger.log('[AUDIO] - Microphone error', `${error}`, <MicrophoneSlashIcon />);
-            return;
-        }
-
-        const isTranscriptionStart = await startTranscribing();
+        const isTranscriptionStart = await startTranscribing(audioSource);
 
         if (isTranscriptionStart) {
             startTimer();
             setSessionState('start-transcription');
+        } else {
+            setSessionState('ready');
         }
     };
 
@@ -151,6 +157,8 @@ const Transcription = () => {
                     segments={segments}
                     speakerLabels={speakerLabels}
                     setSpeakerLabels={setSpeakerLabels}
+                    audioSource={audioSource}
+                    setAudioSource={setAudioSource}
                     settings={liveTrancriptSettings}
                     setSettings={setLiveTranscriptSettings}
                     sessionState={sessionState}
