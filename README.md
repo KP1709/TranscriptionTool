@@ -1,4 +1,5 @@
 # Transcription Tool
+![Transcription Tool demo](./src/assets/demo.gif)
 
 ## ⌨️ Tech stack
 React / Shadcn / Tailwind / Speechmatics / pnpm / Express (Backend) / Render (Backend)
