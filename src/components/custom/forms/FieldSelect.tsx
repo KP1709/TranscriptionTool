@@ -56,7 +56,11 @@ const FieldSelect = ({
                 disabled={disabled}
             >
                 <SelectTrigger id={id} className={`${triggerClassName} bg-white`}>
-                    <SelectValue placeholder={placeholder} />
+                    <SelectValue placeholder={placeholder}>
+                        {(selectedValue: string | null) =>
+                            items.find((item) => item.value === selectedValue)?.label ?? placeholder
+                        }
+                    </SelectValue>
                 </SelectTrigger>
                 <SelectContent className={contentClassName}>
                     <SelectGroup>
