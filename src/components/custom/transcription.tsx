@@ -41,6 +41,13 @@ const defaultTranscriptSettings: TranscriptSettingsType = {
     audioEvents: []
 };
 
+const formatRawTimestamp = (timestamp: number) => {
+    const totalSeconds = Math.floor(timestamp);
+    const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+    const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+    return `${minutes}:${seconds}`;
+};
+
 const Transcription = () => {
     const [speakerLabels, setSpeakerLabels] = useState<Record<string, string>>({});
     const [sessionState, setSessionState] = useState<SessionState>('ready');
@@ -66,10 +73,31 @@ const Transcription = () => {
         && liveTrancriptSettings.domain === 'medical';
 
     const rawTranscript = useMemo(() => {
-        return speechSegments
-            .map(segment => `[${speakerLabels[segment.speaker] ?? segment.speaker}]: ${segment.text}`)
-            .join("\n\n");
-    }, [speechSegments, speakerLabels]);
+        const timeline = [
+            ...speechSegments.map((segment, index) => ({
+                kind: "speech",
+                timestamp: segment.timestamp,
+                index,
+                text: `[${formatRawTimestamp(segment.timestamp)}] 
+                        [${speakerLabels[segment.speaker] ?? segment.speaker}]: 
+                        ${segment.text}`
+            })),
+            ...audioEventSegments.map((segment, index) => ({
+                kind: "audio-event",
+                timestamp: segment.timestamp,
+                index,
+                text: `[${formatRawTimestamp(segment.timestamp)}] 
+                    [${segment.event.charAt(0).toUpperCase() + segment.event.slice(1)}]`
+            }))
+        ].sort((a, b) => {
+            const timestampDiff = a.timestamp - b.timestamp;
+            const kindDiff = a.kind === b.kind ? 0 : a.kind === "speech" ? -1 : 1;
+            return timestampDiff !== 0 ? timestampDiff : kindDiff;
+        }
+        );
+
+        return timeline.map(item => item.text).join("\n\n");
+    }, [speechSegments, audioEventSegments, speakerLabels]);
 
     useEffect(() => {
         reset();
@@ -144,7 +172,9 @@ const Transcription = () => {
             case 'save-json': {
                 logger.log('[ACTION][SAVE] - Save transcript in JSON file', '', <FloppyDiskIcon />);
                 const transcriptData = {
+                    rawTranscript: rawTranscript,
                     speechSegments: speechSegments,
+                    audioEventSegments: audioEventSegments,
                     speakerLabels: speakerLabels
                 };
                 saveAsJson(transcriptData, 'transcript.json');
