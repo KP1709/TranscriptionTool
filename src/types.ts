@@ -1,5 +1,6 @@
 export type TranscriptSettingsType = {
     model: 'standard' | 'enhanced';
+    outputLocale: 'en-GB' | 'en-US';
     maxDelay: number;
     domain: 'general' | 'medical' | 'finance';
     isFilterWordsRemoved: boolean;
@@ -7,7 +8,10 @@ export type TranscriptSettingsType = {
     speakerSensitivity: number;
     isPartialTranscriptShown: boolean;
     hideCurseWords: boolean;
+    audioEvents: AudioEvent[];
 };
+
+export type AudioEvent = 'applause' | 'music' | 'laughter';
 
 export type AudioSource = 'microphone' | 'tab';
 

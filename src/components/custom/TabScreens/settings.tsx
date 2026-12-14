@@ -1,11 +1,12 @@
 import FieldCheckbox from "@/components/custom/forms/FieldCheckbox";
+import FieldMultiSelectCombobox from "@/components/custom/forms/FieldMultiSelectCombobox";
 import FieldSelect from "@/components/custom/forms/FieldSelect";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { SpinButton } from "@/components/ui/spin-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type { AudioSource, TranscriptSettingsType, SessionState } from "@/types";
-import { InfoIcon } from "@phosphor-icons/react";
+import type { AudioEvent, AudioSource, TranscriptSettingsType, SessionState } from "@/types";
+import { InfoIcon, WarningIcon } from "@phosphor-icons/react";
 
 type SettingsProps = {
     audioSource: AudioSource;
@@ -25,11 +26,18 @@ const models = [
     { label: 'Enhanced', value: 'enhanced' },
 ];
 
+const outputLocales = [
+    { label: 'British English', value: 'en-GB' },
+    { label: 'American English', value: 'en-US' },
+];
+
 const domains = [
     { label: 'General', value: 'general' },
     { label: 'Medical', value: 'medical' },
     { label: 'Finance', value: 'finance' }
 ];
+
+const audioEvents: AudioEvent[] = ['applause', 'music', 'laughter'];
 
 const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionState }: SettingsProps) => {
     const updateSetting = <K extends keyof TranscriptSettingsType>
@@ -40,6 +48,9 @@ const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionS
     const handleModelChange = (value: string) =>
         updateSetting('model', value as TranscriptSettingsType['model']);
 
+    const handleOutputLocaleChange = (value: string) => {
+        updateSetting('outputLocale', value as TranscriptSettingsType['outputLocale']);
+    };
 
     const handleDomainChange = (value: string) =>
         updateSetting('domain', value as TranscriptSettingsType['domain']);
@@ -60,7 +71,6 @@ const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionS
 
     const handleCurseWordChange = (checked: boolean | "indeterminate") =>
         updateSetting('hideCurseWords', checked === true);
-
 
     return (
         <form className="flex h-full min-h-0 flex-col">
@@ -93,6 +103,13 @@ const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionS
                                     onValueChange={handleModelChange}
                                 />
                                 <FieldSelect
+                                    id='output-locale'
+                                    label='Output locale'
+                                    items={outputLocales}
+                                    value={settings.outputLocale}
+                                    onValueChange={handleOutputLocaleChange}
+                                />
+                                <FieldSelect
                                     key={2}
                                     id='domain'
                                     label='Domain'
@@ -102,6 +119,20 @@ const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionS
                                 />
                             </span>
                             <span className='flex flex-col gap-5'>
+                                <FieldMultiSelectCombobox
+                                    id="audio-events"
+                                    label="Audio events"
+                                    options={audioEvents}
+                                    value={settings.audioEvents}
+                                    onValueChange={(value) => updateSetting('audioEvents', value)}
+                                    disabled={sessionState !== 'ready'}
+                                />
+                                {settings.audioEvents.includes('music') && (
+                                    <p className="flex items-start gap-2 text-sm text-(--color-destructive)">
+                                        <WarningIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                        <span>Realtime audio events can be overly sensitive to music</span>
+                                    </p>
+                                )}
                                 <FieldCheckbox
                                     id="filler"
                                     label="Remove filler words"

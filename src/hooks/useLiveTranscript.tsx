@@ -19,19 +19,12 @@ import {
 
 const SAMPLE_RATE = 16000;
 
-const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType) => {
+const useLiveTranscript = (liveTranscriptSettings: TranscriptSettingsType) => {
     const [segments, setSegments] = useState<TranscriptSegment[]>([]);
     const currentSpeakerRef = useRef("Unknown");
     const [currentSpeaker, setCurrentSpeaker] = useState("Unknown");
     const {
-        model,
-        maxDelay,
-        domain,
-        isFilterWordsRemoved,
-        noSpeakers,
-        speakerSensitivity,
-        isPartialTranscriptShown,
-        hideCurseWords
+        hideCurseWords,
     } = liveTranscriptSettings;
 
     const {
@@ -42,13 +35,12 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
         sessionId
     } = useRealtimeTranscription();
 
-    const isSessionActive = Boolean(sessionId) && socketState !== 'closed';
-
     const {
         startRecording,
         stopRecording,
         isRecording: isMicrophoneRecording
     } = usePCMAudioRecorderContext();
+
     const {
         isRecording: isTabRecording,
         prepare: prepareTabCapture,
@@ -56,6 +48,7 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
         pause: pauseTabCapture,
         stop: stopTabCapture
     } = useTabAudioCapture(sendAudio, SAMPLE_RATE);
+
     const activeSourceRef = useRef<AudioSource | null>(null);
     const isRecording = isMicrophoneRecording || isTabRecording;
 
@@ -107,6 +100,7 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
 
                 const isProfanity = message.results?.[0]?.alternatives?.[0].tags?.includes('profanity');
                 const text = isProfanity && hideCurseWords ? '*****' : message.metadata.transcript.trim();
+
 
                 setSegments(prev => {
                     if (!text) return prev;
@@ -161,17 +155,25 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
     });
 
     const start = useCallback(async (source: AudioSource) => {
+        const {
+            audioEvents,
+            domain,
+            isFilterWordsRemoved,
+            isPartialTranscriptShown,
+            maxDelay,
+            model,
+            noSpeakers,
+            outputLocale,
+            speakerSensitivity
+        } = liveTranscriptSettings;
+
         try {
             if (isRecording) {
                 logger.log('[AUDIO] - Recording already active', '', <InfoIcon />);
                 return true;
             }
 
-            if (source === "tab") {
-                await prepareTabCapture();
-            } else {
-                await stopTabCapture();
-            }
+            source === "tab" ? await prepareTabCapture() : await stopTabCapture();
 
             if (!sessionId) {
                 logger.log('[SERVER][Token]', 'Generating token', <InfoIcon />);
@@ -194,21 +196,22 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
                 logger.log('[SERVER][Token]', 'Token generated successfully', <CheckCircleIcon />);
 
                 await startTranscription(jwt, {
+                    audio_events_config: { types: audioEvents },
                     transcription_config: {
-                        model: model,
+                        model,
                         max_delay: maxDelay,
                         language: "en",
-                        output_locale: "en-GB",
+                        output_locale: outputLocale,
                         enable_partials: isPartialTranscriptShown,
                         diarization: "speaker",
                         domain: domain === 'general' ? undefined : domain,
                         transcript_filtering_config: {
-                            "remove_disfluencies": isFilterWordsRemoved
+                            "remove_disfluencies": isFilterWordsRemoved,
                         },
                         speaker_diarization_config: {
                             speaker_sensitivity: speakerSensitivity,
                             max_speakers: noSpeakers
-                        }
+                        },
                     },
                     audio_format: {
                         type: "raw",
@@ -251,13 +254,7 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
         prepareTabCapture,
         startTabCapture,
         stopTabCapture,
-        domain,
-        isFilterWordsRemoved,
-        model,
-        maxDelay,
-        noSpeakers,
-        speakerSensitivity,
-        isPartialTranscriptShown
+        liveTranscriptSettings
     ]);
 
     const stop = useCallback(async () => {
@@ -299,7 +296,6 @@ const useLiveTranscript = ({ ...liveTranscriptSettings }: TranscriptSettingsType
         isRecording,
         segments,
         currentSpeaker,
-        isSessionActive,
         sessionId
     };
 };

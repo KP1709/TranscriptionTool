@@ -30,13 +30,15 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 const defaultTranscriptSettings: TranscriptSettingsType = {
     model: 'standard',
+    outputLocale: 'en-GB',
     maxDelay: 0.7,
     domain: 'general',
     isFilterWordsRemoved: false,
     noSpeakers: 2,
     speakerSensitivity: 0.5,
     isPartialTranscriptShown: true,
-    hideCurseWords: true
+    hideCurseWords: true,
+    audioEvents: []
 };
 
 const Transcription = () => {
