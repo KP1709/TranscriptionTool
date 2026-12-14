@@ -31,7 +31,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 const defaultTranscriptSettings: TranscriptSettingsType = {
     model: 'standard',
     outputLocale: 'en-GB',
-    maxDelay: 0.7,
+    maxDelay: 1.5,
     domain: 'general',
     isFilterWordsRemoved: false,
     noSpeakers: 2,
@@ -51,7 +51,8 @@ const Transcription = () => {
         isRecording,
         start: startTranscribing,
         stop: stopTranscribing,
-        segments,
+        speechSegments,
+        audioEventSegments,
         stopSession,
         sessionId
     } = useLiveTranscript(liveTrancriptSettings);
@@ -65,10 +66,10 @@ const Transcription = () => {
         && liveTrancriptSettings.domain === 'medical';
 
     const rawTranscript = useMemo(() => {
-        return segments
+        return speechSegments
             .map(segment => `[${speakerLabels[segment.speaker] ?? segment.speaker}]: ${segment.text}`)
             .join("\n\n");
-    }, [segments, speakerLabels]);
+    }, [speechSegments, speakerLabels]);
 
     useEffect(() => {
         reset();
@@ -143,7 +144,7 @@ const Transcription = () => {
             case 'save-json': {
                 logger.log('[ACTION][SAVE] - Save transcript in JSON file', '', <FloppyDiskIcon />);
                 const transcriptData = {
-                    segments: segments,
+                    speechSegments: speechSegments,
                     speakerLabels: speakerLabels
                 };
                 saveAsJson(transcriptData, 'transcript.json');
@@ -158,7 +159,7 @@ const Transcription = () => {
             sidebar={
                 <AppSidebar
                     noSpeakers={liveTrancriptSettings.noSpeakers}
-                    segments={segments}
+                    speechSegments={speechSegments}
                     speakerLabels={speakerLabels}
                     setSpeakerLabels={setSpeakerLabels}
                     audioSource={audioSource}
@@ -188,7 +189,8 @@ const Transcription = () => {
 
             <div className="min-h-0 flex-1 p-2">
                 <Transcript
-                    segments={segments}
+                    speechSegments={speechSegments}
+                    audioEventSegments={audioEventSegments}
                     rawTranscript={rawTranscript}
                     isRecording={isRecording}
                     speakerLabels={speakerLabels}

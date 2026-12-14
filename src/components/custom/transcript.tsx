@@ -1,10 +1,12 @@
 import { Marker, MarkerContent } from "@/components/ui/marker";
+import AudioEventBadge from "@/components/custom/audioEventBadge";
 import SpeakerBadge from "@/components/custom/speakerBadge";
 import ViewportScrollWrapper from "@/components/ui/viewport-scroll-wrapper";
-import type { TranscriptSegment, SessionState } from "@/types";
+import type { AudioEventSegment, TranscriptSegment, SessionState } from "@/types";
 
 type TranscriptProps = {
-    segments: TranscriptSegment[];
+    speechSegments: TranscriptSegment[];
+    audioEventSegments: AudioEventSegment[];
     rawTranscript: string;
     isRecording: boolean;
     speakerLabels: Record<string, string>;
@@ -12,7 +14,7 @@ type TranscriptProps = {
 };
 
 type TranscriptEmptyStateProps = {
-    rawTranscript: string;
+    hasContent: boolean;
     sessionState: SessionState;
 };
 
@@ -23,8 +25,8 @@ const formatTimestamp = (timestamp: number) => {
     return `${minutes}:${seconds}`;
 };
 
-const TranscriptEmptyState = ({ rawTranscript, sessionState }: TranscriptEmptyStateProps) => {
-    if (rawTranscript) return null;
+const TranscriptEmptyState = ({ hasContent, sessionState }: TranscriptEmptyStateProps) => {
+    if (hasContent) return null;
 
     let content: string;
     if (sessionState === 'ready') {
@@ -48,31 +50,44 @@ const TranscriptEmptyState = ({ rawTranscript, sessionState }: TranscriptEmptySt
     );
 };
 
-const Transcript = ({ segments, rawTranscript, isRecording, sessionState, speakerLabels }: TranscriptProps) => {
-    const hasTranscriptStarted = segments.length > 0 || rawTranscript.trim().length > 0;
+const Transcript = ({ speechSegments, audioEventSegments, rawTranscript, isRecording, sessionState, speakerLabels }: TranscriptProps) => {
+    const hasTranscriptStarted = speechSegments.length > 0 || audioEventSegments.length > 0 || rawTranscript.trim().length > 0;
     const shouldShowStoppedMessage = !isRecording && sessionState !== 'ready' && hasTranscriptStarted;
-
+    const timeline = [
+        ...speechSegments.map((segment, index) => ({ kind: "transcript" as const, timestamp: segment.timestamp, segment, index })),
+        ...audioEventSegments.map((event) => ({ kind: "audio-event" as const, timestamp: event.timestamp, event }))
+    ].sort((a, b) => a.timestamp - b.timestamp);
     return (
         <div className="relative h-full min-h-0">
             <ViewportScrollWrapper
                 className="h-full min-h-0"
                 scrollAreaClassName="h-full"
                 showScrollToBottomButton
-                scrollDependencies={[segments.length, rawTranscript]}
+                scrollDependencies={[speechSegments.length, audioEventSegments.length, rawTranscript]}
             >
                 <div className="mr-3">
-                    <TranscriptEmptyState rawTranscript={rawTranscript} sessionState={sessionState} />
+                    <TranscriptEmptyState hasContent={hasTranscriptStarted} sessionState={sessionState} />
 
-                    {rawTranscript && segments.map(({ id, speaker, timestamp, partialText, text }, index) => (
-                        <div key={id} className="mb-4">
-                            <SpeakerBadge speakerCode={speaker} customLabel={speakerLabels[speaker]} timestamp={formatTimestamp(timestamp)} />
+                    {timeline.map((item) => item.kind === "transcript" ? (
+                        <div key={item.segment.id} className="mb-4">
+                            <SpeakerBadge
+                                speakerCode={item.segment.speaker}
+                                customLabel={speakerLabels[item.segment.speaker]}
+                                timestamp={formatTimestamp(item.segment.timestamp)}
+                            />
                             <p className="ml-5">
-                                <span>{text}</span>
-                                {index === segments.length - 1 && partialText && (
-                                    <span className="font-extrabold"> {partialText}</span>
+                                <span>{item.segment.text}</span>
+                                {item.index === speechSegments.length - 1 && item.segment.partialText && (
+                                    <span className="font-extrabold"> {item.segment.partialText}</span>
                                 )}
                             </p>
                         </div>
+                    ) : (
+                        <AudioEventBadge
+                            key={item.event.id}
+                            event={item.event.event}
+                            timestamp={formatTimestamp(item.event.timestamp)}
+                        />
                     ))}
 
                     {shouldShowStoppedMessage && (

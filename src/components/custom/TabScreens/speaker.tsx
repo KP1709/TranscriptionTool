@@ -8,17 +8,17 @@ import { InfoIcon } from "@phosphor-icons/react";
 
 type SpeakerProps = {
     noSpeakers: number;
-    segments: TranscriptSegment[];
+    speechSegments: TranscriptSegment[];
     setSpeakerLabels: Dispatch<SetStateAction<Record<string, string>>>;
     speakerLabels: Record<string, string>;
     isFinal?: boolean;
 };
 
-const Speaker = ({ noSpeakers, segments, setSpeakerLabels, speakerLabels }: SpeakerProps) => {
+const Speaker = ({ noSpeakers, speechSegments, setSpeakerLabels, speakerLabels }: SpeakerProps) => {
     const speakerCodes = useMemo(() => {
         const codes = new Set<string>(['UU']);
 
-        segments.forEach((segment) => {
+        speechSegments.forEach((segment) => {
             if (segment.speaker) {
                 codes.add(segment.speaker);
             }
@@ -34,7 +34,7 @@ const Speaker = ({ noSpeakers, segments, setSpeakerLabels, speakerLabels }: Spea
 
             return Number(left.slice(1)) - Number(right.slice(1));
         });
-    }, [noSpeakers, segments]);
+    }, [noSpeakers, speechSegments]);
 
     useEffect(() => {
         setSpeakerLabels((prev) => {

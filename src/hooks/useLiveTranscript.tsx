@@ -3,7 +3,7 @@ import { useRealtimeTranscription, useRealtimeEventListener, } from "@speechmati
 import { usePCMAudioRecorderContext, usePCMAudioListener, } from "@speechmatics/browser-audio-input-react";
 import { logger } from "@/lib/logger";
 import useTabAudioCapture from "@/hooks/useTabAudioCapture";
-import type { AudioSource, TranscriptSegment, TranscriptSettingsType } from "@/types";
+import type { AudioEvent, AudioEventSegment, AudioSource, TranscriptSegment, TranscriptSettingsType } from "@/types";
 import {
     CheckCircleIcon,
     InfoIcon,
@@ -16,15 +16,19 @@ import {
     WarningIcon,
     XCircleIcon
 } from "@phosphor-icons/react";
+import audioEventsIcon from "@/lib/audioEvents";
 
 const SAMPLE_RATE = 16000;
 
 const useLiveTranscript = (liveTranscriptSettings: TranscriptSettingsType) => {
-    const [segments, setSegments] = useState<TranscriptSegment[]>([]);
+    const [speechSegments, setSegments] = useState<TranscriptSegment[]>([]);
+    const [audioEventSegments, setAudioEventSegments] = useState<AudioEventSegment[]>([]);
     const currentSpeakerRef = useRef("Unknown");
+    const forceNewTranscriptSegmentRef = useRef(false);
     const [currentSpeaker, setCurrentSpeaker] = useState("Unknown");
     const {
         hideCurseWords,
+        audioEvents,
     } = liveTranscriptSettings;
 
     const {
@@ -101,6 +105,9 @@ const useLiveTranscript = (liveTranscriptSettings: TranscriptSettingsType) => {
                 const isProfanity = message.results?.[0]?.alternatives?.[0].tags?.includes('profanity');
                 const text = isProfanity && hideCurseWords ? '*****' : message.metadata.transcript.trim();
 
+                const startsNewSegment = text.length > 0 && forceNewTranscriptSegmentRef.current;
+                if (startsNewSegment) forceNewTranscriptSegmentRef.current = false;
+
 
                 setSegments(prev => {
                     if (!text) return prev;
@@ -109,7 +116,7 @@ const useLiveTranscript = (liveTranscriptSettings: TranscriptSettingsType) => {
                     const lastSegment = clearedSegments[clearedSegments.length - 1];
 
                     // Extend current turn if same speaker
-                    if (lastSegment?.speaker === speaker) {
+                    if (lastSegment?.speaker === speaker && !startsNewSegment) {
                         return [...clearedSegments.slice(0, -1),
                         { ...lastSegment, text: `${lastSegment.text} ${text}`.trim(), isFinal: false, partialText: null }
                         ];
@@ -142,6 +149,28 @@ const useLiveTranscript = (liveTranscriptSettings: TranscriptSettingsType) => {
                         partialText: index === lastSegment ? message.metadata.transcript : null
                     }));
                 });
+                break;
+            }
+
+            case "AudioEventStarted": {
+                const eventType = message.event.type as AudioEvent;
+                logger.log("[SPEECHMATICS][AudioEventStarted]", `Detected ${eventType}`,
+                    audioEventsIcon(eventType));
+                if (audioEvents.includes(eventType)) {
+                    forceNewTranscriptSegmentRef.current = true;
+
+                    // To group together consecutive audio events of the same type
+                    const id = `${eventType}-${message.event.start_time}`;
+                    setAudioEventSegments((prev) => prev.some((segment) => segment.id === id)
+                        ? prev
+                        : [...prev, { id, event: eventType, timestamp: message.event.start_time }]);
+                }
+                break;
+            }
+
+            case "AudioEventEnded": {
+                logger.log("[SPEECHMATICS][AudioEventEnded]", `${message.event.type} ended`,
+                    audioEventsIcon(message.event.type as AudioEvent));
                 break;
             }
         }
@@ -294,7 +323,8 @@ const useLiveTranscript = (liveTranscriptSettings: TranscriptSettingsType) => {
         stopSession,
         start,
         isRecording,
-        segments,
+        speechSegments,
+        audioEventSegments,
         currentSpeaker,
         sessionId
     };

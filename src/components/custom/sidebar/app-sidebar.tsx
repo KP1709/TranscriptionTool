@@ -17,7 +17,7 @@ const THEME_STORAGE_KEY = "transcription-tool-theme";
 
 type AppSidebarProps = {
     noSpeakers: number;
-    segments: TranscriptSegment[];
+    speechSegments: TranscriptSegment[];
     speakerLabels: Record<string, string>;
     setSpeakerLabels: Dispatch<SetStateAction<Record<string, string>>>;
     audioSource: AudioSource;
@@ -29,7 +29,7 @@ type AppSidebarProps = {
 
 const AppSidebar = ({
     noSpeakers,
-    segments,
+    speechSegments,
     speakerLabels,
     setSpeakerLabels,
     audioSource,
@@ -82,7 +82,7 @@ const AppSidebar = ({
                         <TabsContent value="speaker" className="min-h-0 flex-1">
                             <Speaker
                                 noSpeakers={noSpeakers}
-                                segments={segments}
+                                speechSegments={speechSegments}
                                 speakerLabels={speakerLabels}
                                 setSpeakerLabels={setSpeakerLabels}
                             />

@@ -23,6 +23,12 @@ export type TranscriptSegment = {
     partialText?: string | null;
 };
 
+export type AudioEventSegment = {
+    id: string;
+    event: AudioEvent;
+    timestamp: number;
+};
+
 export type SessionState =
     | 'ready'
     | 'activate'
