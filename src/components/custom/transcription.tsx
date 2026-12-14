@@ -61,6 +61,8 @@ const Transcription = () => {
     const { error, requestPermission } = useMicrophonePermissions();
     const { saveAsMarkdown, saveAsTxt, saveAsJson, isDownloading, isError, error: downloadError } = useFileDownload();
     const isMobile = useIsMobile();
+    const hasInvalidModelDomain = liveTrancriptSettings.model === 'standard'
+        && liveTrancriptSettings.domain === 'medical';
 
     const rawTranscript = useMemo(() => {
         return segments
@@ -206,6 +208,7 @@ const Transcription = () => {
                     sessionId={sessionId}
                     sessionState={sessionState}
                     setSessionState={setSessionState}
+                    isStartDisabled={hasInvalidModelDomain}
                 />
             </div>
         </Layout>

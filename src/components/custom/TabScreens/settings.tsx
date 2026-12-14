@@ -5,6 +5,12 @@ import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { SpinButton } from "@/components/ui/spin-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+    Popover,
+    PopoverContent,
+    PopoverDescription,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 import type { AudioEvent, AudioSource, TranscriptSettingsType, SessionState } from "@/types";
 import { InfoIcon, WarningIcon } from "@phosphor-icons/react";
 
@@ -38,6 +44,21 @@ const domains = [
 ];
 
 const audioEvents: AudioEvent[] = ['applause', 'music', 'laughter'];
+
+const SettingInfo = ({ label, children }: { label: string; children: React.ReactNode; }) => (
+    <Popover>
+        <PopoverTrigger
+            type="button"
+            aria-label={`More information about ${label}`}
+            className="inline-flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+            <InfoIcon size={14} aria-hidden="true" />
+        </PopoverTrigger>
+        <PopoverContent side="top" className="gap-2">
+            <PopoverDescription>{children}</PopoverDescription>
+        </PopoverContent>
+    </Popover>
+);
 
 const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionState }: SettingsProps) => {
     const updateSetting = <K extends keyof TranscriptSettingsType>
@@ -98,13 +119,19 @@ const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionS
                                 <FieldSelect
                                     id='model'
                                     label='Model'
+                                    labelInfo={
+                                        <SettingInfo label="Model">
+                                            <span className="block"><strong>Standard:</strong> Possible lower accuracy with higher focus on throughput.</span>
+                                            <span className="mt-2 block"><strong>Enhanced:</strong> High accuracy on single-language audio e.g medical, finance</span>
+                                        </SettingInfo>
+                                    }
                                     items={models}
                                     value={settings.model}
                                     onValueChange={handleModelChange}
                                 />
                                 <FieldSelect
                                     id='output-locale'
-                                    label='Output locale'
+                                    label='Transcript language'
                                     items={outputLocales}
                                     value={settings.outputLocale}
                                     onValueChange={handleOutputLocaleChange}
@@ -113,10 +140,19 @@ const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionS
                                     key={2}
                                     id='domain'
                                     label='Domain'
-                                    items={domains}
+                                    items={domains.map((domain) => ({
+                                        ...domain,
+                                        disabled: settings.model === 'standard' && domain.value === 'medical',
+                                    }))}
                                     value={settings.domain}
                                     onValueChange={handleDomainChange}
                                 />
+                                {settings.model === 'standard' && settings.domain === 'medical' && (
+                                    <p className="flex items-start gap-2 text-sm text-(--color-destructive)">
+                                        <WarningIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                        <span>Medical cannot be selected with the Standard model</span>
+                                    </p>
+                                )}
                             </span>
                             <span className='flex flex-col gap-5'>
                                 <FieldMultiSelectCombobox
@@ -175,16 +211,7 @@ const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionS
                                     min={2}
                                     max={10}
                                     step={1}
-                                    label='Speakers'
-                                />
-
-                                <SpinButton
-                                    value={settings.maxDelay}
-                                    onChange={(maxDelay) => updateSetting('maxDelay', maxDelay)}
-                                    min={0.7}
-                                    max={4}
-                                    step={0.1}
-                                    label='Delay'
+                                    label='Number of speakers'
                                 />
 
                                 <SpinButton
@@ -194,7 +221,29 @@ const Settings = ({ audioSource, setAudioSource, settings, setSettings, sessionS
                                     max={1.0}
                                     step={0.1}
                                     label='Sensitivity'
+                                    labelInfo={
+                                        <SettingInfo label="Sensitivity">
+                                            Controls how readily it matches speech to already detected speaker rather than identifying a new speakers.
+                                            Lower value make it more likely to recognise as an existing speaker.
+                                        </SettingInfo>
+                                    }
                                 />
+
+                                <SpinButton
+                                    value={settings.maxDelay}
+                                    onChange={(maxDelay) => updateSetting('maxDelay', maxDelay)}
+                                    min={1.5}
+                                    max={4}
+                                    step={0.5}
+                                    label='Delay'
+                                    labelInfo={
+                                        <SettingInfo label="Delay">
+                                            Delay in seconds between end of spoken word and
+                                            returning the final transcript result
+                                        </SettingInfo>
+                                    }
+                                />
+
                             </span>
                         </FieldGroup>
                     </FieldSet>

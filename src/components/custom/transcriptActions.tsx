@@ -16,6 +16,7 @@ type TranscriptActionsProps = {
     sessionId: string | undefined;
     sessionState: SessionState;
     setSessionState: Dispatch<SetStateAction<SessionState>>;
+    isStartDisabled: boolean;
 };
 
 const TranscriptActions = ({
@@ -28,7 +29,8 @@ const TranscriptActions = ({
     stopSession,
     sessionId,
     sessionState,
-    setSessionState
+    setSessionState,
+    isStartDisabled,
 }: TranscriptActionsProps) => {
 
     return (
@@ -37,7 +39,7 @@ const TranscriptActions = ({
                 <Button
                     className='cursor-pointer'
                     variant='default'
-                    disabled={sessionState === 'stop-transcription'}
+                    disabled={sessionState === 'stop-transcription' || isStartDisabled}
                     onClick={isRecording ? onStopRecording : onStartRecording}>
                     {sessionState === 'activate' ? <SpinnerIcon /> : isRecording ? "Pause Transcribing" : "Start Transcribing"}
                 </Button>

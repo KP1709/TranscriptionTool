@@ -16,6 +16,7 @@ export interface SpinButtonProps
     max?: number;
     step?: number;
     label?: React.ReactNode;
+    labelInfo?: React.ReactNode;
     description?: React.ReactNode;
     error?: React.ReactNode;
 }
@@ -29,6 +30,7 @@ export function SpinButton({
     className,
     disabled,
     label,
+    labelInfo,
     description,
     error,
     id,
@@ -61,7 +63,12 @@ export function SpinButton({
 
     return (
         <Field className="w-fulls">
-            {label ? <FieldLabel htmlFor={resolvedId}>{label}</FieldLabel> : null}
+            {label ? (
+                <div className="flex items-center gap-1">
+                    <FieldLabel htmlFor={resolvedId}>{label}</FieldLabel>
+                    {labelInfo}
+                </div>
+            ) : null}
 
             <FieldContent>
                 <div className="relative w-full">

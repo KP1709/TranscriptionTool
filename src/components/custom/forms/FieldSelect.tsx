@@ -13,11 +13,13 @@ import {
 export type FieldSelectOption = {
     label: string;
     value: string;
+    disabled?: boolean;
 };
 
 type FieldSelectProps = {
     id?: string;
     label: ReactNode;
+    labelInfo?: ReactNode;
     items: FieldSelectOption[];
     value?: string;
     defaultValue?: string;
@@ -32,6 +34,7 @@ type FieldSelectProps = {
 const FieldSelect = ({
     id,
     label,
+    labelInfo,
     items,
     value,
     defaultValue,
@@ -48,7 +51,10 @@ const FieldSelect = ({
 
     return (
         <Field className={className}>
-            <FieldLabel htmlFor={id}>{label}</FieldLabel>
+            <div className="flex items-center gap-1">
+                <FieldLabel htmlFor={id}>{label}</FieldLabel>
+                {labelInfo}
+            </div>
             <Select
                 value={value}
                 defaultValue={defaultValue}
@@ -64,8 +70,8 @@ const FieldSelect = ({
                 </SelectTrigger>
                 <SelectContent className={contentClassName}>
                     <SelectGroup>
-                        {items.map(({ value, label }) => (
-                            <SelectItem key={value} value={value}>
+                        {items.map(({ value, label, disabled: itemDisabled }) => (
+                            <SelectItem key={value} value={value} disabled={itemDisabled}>
                                 {label}
                             </SelectItem>
                         ))}
