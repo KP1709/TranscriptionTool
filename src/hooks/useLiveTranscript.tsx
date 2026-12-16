@@ -155,7 +155,7 @@ const useLiveTranscript = (liveTranscriptSettings: TranscriptSettingsType) => {
             case "AudioEventStarted": {
                 const eventType = message.event.type as AudioEvent;
                 logger.log("[SPEECHMATICS][AudioEventStarted]", `Detected ${eventType}`,
-                    audioEventsIcon(eventType));
+                    audioEventsIcon(eventType).icon);
                 if (audioEvents.includes(eventType)) {
                     forceNewTranscriptSegmentRef.current = true;
 
@@ -170,7 +170,7 @@ const useLiveTranscript = (liveTranscriptSettings: TranscriptSettingsType) => {
 
             case "AudioEventEnded": {
                 logger.log("[SPEECHMATICS][AudioEventEnded]", `${message.event.type} ended`,
-                    audioEventsIcon(message.event.type as AudioEvent));
+                    audioEventsIcon(message.event.type as AudioEvent).icon);
                 break;
             }
         }
