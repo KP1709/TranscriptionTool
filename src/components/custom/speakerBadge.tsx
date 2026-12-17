@@ -1,5 +1,11 @@
 import { Badge } from "@/components/ui/badge";
 
+interface SpeakerBadgeProps {
+    speakerCode: string;
+    customLabel?: string;
+    timestamp: string;
+}
+
 const SPEAKER_BORDER_COLORS = [
     'border-cyan-500',
     'border-rose-500',
@@ -37,7 +43,7 @@ export const getSpeakerDisplayName = (speakerCode: string, customLabel?: string)
     return getDefaultSpeakerLabel(speakerCode);
 };
 
-const SpeakerBadge = ({ speakerCode, customLabel, timestamp }: { speakerCode: string; customLabel?: string; timestamp: string; }) => (
+const SpeakerBadge = ({ speakerCode, customLabel, timestamp }: SpeakerBadgeProps) => (
     <div className="flex items-center gap-3 mb-3">
         <Badge className={`text-[12px] bg-transparent text-slate-950 dark:text-white border-2 p-3 ${getSpeakerBorderColor(speakerCode)}`}>
             {getSpeakerDisplayName(speakerCode, customLabel)}

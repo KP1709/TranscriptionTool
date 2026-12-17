@@ -1,8 +1,8 @@
-export type LoggerEntry = {
+export interface LoggerEntry {
     message: string;
     secondary?: string[];
     icon?: React.ReactNode;
-};
+}
 
 type Listener = (logs: LoggerEntry[]) => void;
 

@@ -2,13 +2,13 @@ import { useEffect } from "react";
 import { logger } from "@/lib/logger";
 import { TimerIcon } from "@phosphor-icons/react";
 
-type CountdownTimerType = {
+interface CountdownTimerProps {
     minutes: number;
     seconds: number;
     stopTranscribing: () => void;
 };
 
-const CountdownTimer = ({ minutes, seconds, stopTranscribing }: CountdownTimerType) => {
+const CountdownTimer = ({ minutes, seconds, stopTranscribing }: CountdownTimerProps) => {
     useEffect(() => {
         if (minutes === 0 && seconds === 0) {
             stopTranscribing();

@@ -6,13 +6,13 @@ import FieldInput from "@/components/custom/forms/FieldInput";
 import type { TranscriptSegment } from "@/types";
 import { InfoIcon } from "@phosphor-icons/react";
 
-type SpeakerProps = {
+interface SpeakerProps {
     noSpeakers: number;
     speechSegments: TranscriptSegment[];
     setSpeakerLabels: Dispatch<SetStateAction<Record<string, string>>>;
     speakerLabels: Record<string, string>;
     isFinal?: boolean;
-};
+}
 
 const Speaker = ({ noSpeakers, speechSegments, setSpeakerLabels, speakerLabels }: SpeakerProps) => {
     const speakerCodes = useMemo(() => {

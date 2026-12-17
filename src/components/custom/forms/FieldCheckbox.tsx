@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 
-export type FieldCheckboxProps = {
+interface FieldCheckboxProps {
     id?: string;
     label: ReactNode;
     name?: string;

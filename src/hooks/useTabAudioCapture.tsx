@@ -2,14 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { logger } from "@/lib/logger";
 import { XCircleIcon } from "@phosphor-icons/react";
 
-type TabAudioCapture = {
+interface TabAudioCapture {
     stream: MediaStream;
     context: AudioContext;
     source: MediaStreamAudioSourceNode;
     processor: AudioWorkletNode;
     mute: GainNode;
     onShareEnded: () => void;
-};
+}
 
 const useTabAudioCapture = (
     sendAudio: (audio: Float32Array<ArrayBuffer>) => void,

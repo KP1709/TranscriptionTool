@@ -1,11 +1,11 @@
 import type { AudioEvent } from "@/types";
 import { HandsClappingIcon, MusicNotesIcon, SmileyIcon } from "@phosphor-icons/react";
 
-type AudioEventStyleType = {
+interface AudioEventStyleType {
     borderClass: string;
     backgroundClass: string;
     icon: React.ReactElement;
-};
+}
 
 const audioEventsIcon = (audioEvent: AudioEvent): AudioEventStyleType => {
     switch (audioEvent) {

@@ -4,19 +4,19 @@ import SpeakerBadge from "@/components/custom/speakerBadge";
 import ViewportScrollWrapper from "@/components/ui/viewport-scroll-wrapper";
 import type { AudioEventSegment, TranscriptSegment, SessionState } from "@/types";
 
-type TranscriptProps = {
+interface TranscriptProps {
     speechSegments: TranscriptSegment[];
     audioEventSegments: AudioEventSegment[];
     rawTranscript: string;
     isRecording: boolean;
     speakerLabels: Record<string, string>;
     sessionState: SessionState;
-};
+}
 
-type TranscriptEmptyStateProps = {
+interface TranscriptEmptyStateProps {
     hasContent: boolean;
     sessionState: SessionState;
-};
+}
 
 const formatTimestamp = (timestamp: number) => {
     const totalSeconds = Math.floor(timestamp);

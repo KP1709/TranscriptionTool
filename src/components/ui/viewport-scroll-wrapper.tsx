@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
-type ViewportScrollWrapperProps = {
+interface ViewportScrollWrapperProps {
     children: React.ReactNode;
     className?: string;
     scrollAreaClassName?: string;
@@ -16,7 +16,7 @@ type ViewportScrollWrapperProps = {
     scrollToBottomButtonClassName?: string;
     threshold?: number;
     autoScrollEnabled?: boolean;
-};
+}
 
 const ViewportScrollWrapper = ({
     children,

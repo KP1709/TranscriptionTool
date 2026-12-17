@@ -14,14 +14,14 @@ import {
 } from "@/components/ui/combobox";
 import type { AudioEvent } from "@/types";
 
-type FieldMultiSelectComboboxProps = {
+interface FieldMultiSelectComboboxProps {
     id: string;
     label: string;
     options: AudioEvent[];
     value: AudioEvent[];
     onValueChange: (value: AudioEvent[]) => void;
     disabled?: boolean;
-};
+}
 
 const FieldMultiSelectCombobox = ({
     id,

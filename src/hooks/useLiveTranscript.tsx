@@ -105,26 +105,25 @@ const useLiveTranscript = (liveTranscriptSettings: TranscriptSettingsType) => {
                 const isProfanity = message.results?.[0]?.alternatives?.[0].tags?.includes('profanity');
                 const text = isProfanity && hideCurseWords ? '*****' : message.metadata.transcript.trim();
 
-                const startsNewSegment = text.length > 0 && forceNewTranscriptSegmentRef.current;
+                const startsNewSegment = forceNewTranscriptSegmentRef.current;
                 if (startsNewSegment) forceNewTranscriptSegmentRef.current = false;
-
 
                 setSegments(prev => {
                     if (!text) return prev;
 
-                    const clearedSegments = prev.map(segment => ({ ...segment, partialText: null }));
-                    const lastSegment = clearedSegments[clearedSegments.length - 1];
+                    const completedSegments = prev.map(segment => ({ ...segment, partialText: null }));
+                    const lastSegment = completedSegments[completedSegments.length - 1];
 
                     // Extend current turn if same speaker
                     if (lastSegment?.speaker === speaker && !startsNewSegment) {
-                        return [...clearedSegments.slice(0, -1),
+                        return [...completedSegments.slice(0, -1),
                         { ...lastSegment, text: `${lastSegment.text} ${text}`.trim(), isFinal: false, partialText: null }
                         ];
                     }
 
                     // Speaker changed -> start a new turn.
                     logger.log("[SPEECHMATICS][AddTranscript]", `Detected speaker change: ${speaker}`, <UserSoundIcon />);
-                    return [...clearedSegments, {
+                    return [...completedSegments, {
                         speaker,
                         text,
                         timestamp: message.metadata.start_time,

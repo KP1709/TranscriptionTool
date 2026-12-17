@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
-export type FieldInputProps = Omit<React.ComponentProps<typeof Input>, "className"> & {
+type FieldInputProps = Omit<React.ComponentProps<typeof Input>, "className"> & {
     label: ReactNode;
     className?: string;
     labelClassName?: string;

@@ -5,7 +5,7 @@ import CountdownTimer from "@/components/custom/countdownTimer";
 import { type Dispatch, type SetStateAction } from "react";
 import type { SessionState } from "@/types";
 
-type TranscriptActionsProps = {
+interface TranscriptActionsProps {
     isRecording: boolean;
     minutes: number;
     seconds: number;
@@ -17,7 +17,7 @@ type TranscriptActionsProps = {
     sessionState: SessionState;
     setSessionState: Dispatch<SetStateAction<SessionState>>;
     isStartDisabled: boolean;
-};
+}
 
 const TranscriptActions = ({
     isRecording,

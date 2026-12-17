@@ -10,13 +10,13 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
-export type FieldSelectOption = {
+interface FieldSelectOption {
     label: string;
     value: string;
     disabled?: boolean;
-};
+}
 
-type FieldSelectProps = {
+interface FieldSelectProps {
     id?: string;
     label: ReactNode;
     labelInfo?: ReactNode;
@@ -29,7 +29,7 @@ type FieldSelectProps = {
     className?: string;
     triggerClassName?: string;
     contentClassName?: string;
-};
+}
 
 const FieldSelect = ({
     id,

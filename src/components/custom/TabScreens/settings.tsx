@@ -14,13 +14,13 @@ import {
 import type { AudioEvent, AudioSource, TranscriptSettingsType, SessionState } from "@/types";
 import { InfoIcon, WarningIcon } from "@phosphor-icons/react";
 
-type SettingsProps = {
+interface SettingsProps {
     audioSource: AudioSource;
     setAudioSource: (source: AudioSource) => void;
     settings: TranscriptSettingsType;
     setSettings: (value: React.SetStateAction<TranscriptSettingsType>) => void;
     sessionState: SessionState;
-};
+}
 
 const audioSources = [
     { label: 'Microphone', value: 'microphone' },

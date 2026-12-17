@@ -1,4 +1,4 @@
-export type TranscriptSettingsType = {
+export interface TranscriptSettingsType {
     model: 'standard' | 'enhanced';
     outputLocale: 'en-GB' | 'en-US';
     maxDelay: number;
@@ -9,25 +9,25 @@ export type TranscriptSettingsType = {
     isPartialTranscriptShown: boolean;
     hideCurseWords: boolean;
     audioEvents: AudioEvent[];
-};
+}
 
 export type AudioEvent = 'applause' | 'music' | 'laughter';
 
 export type AudioSource = 'microphone' | 'tab';
 
-export type TranscriptSegment = {
+export interface TranscriptSegment {
     id: string;
     speaker: string;
     text: string;
     timestamp: number;
     partialText?: string | null;
-};
+}
 
-export type AudioEventSegment = {
+export interface AudioEventSegment {
     id: string;
     event: AudioEvent;
     timestamp: number;
-};
+}
 
 export type SessionState =
     | 'ready'

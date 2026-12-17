@@ -5,7 +5,7 @@ import { CopyIcon, DotsThreeIcon } from "@phosphor-icons/react";
 import React from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-type SaveTranscriptActionsProps = {
+interface SaveTranscriptActionsProps {
     onCopyTranscript: () => void;
     onSaveMarkdown: () => void;
     onSaveTxt: () => void;

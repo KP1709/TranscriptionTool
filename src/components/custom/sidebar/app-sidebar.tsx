@@ -15,7 +15,7 @@ import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 
 const THEME_STORAGE_KEY = "transcription-tool-theme";
 
-type AppSidebarProps = {
+interface AppSidebarProps {
     noSpeakers: number;
     speechSegments: TranscriptSegment[];
     speakerLabels: Record<string, string>;
@@ -25,7 +25,7 @@ type AppSidebarProps = {
     settings: TranscriptSettingsType;
     setSettings: (value: SetStateAction<TranscriptSettingsType>) => void;
     sessionState: SessionState;
-};
+}
 
 const AppSidebar = ({
     noSpeakers,
