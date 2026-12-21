@@ -78,16 +78,13 @@ const Transcription = () => {
                 kind: "speech",
                 timestamp: segment.timestamp,
                 index,
-                text: `[${formatRawTimestamp(segment.timestamp)}] 
-                        [${speakerLabels[segment.speaker] ?? segment.speaker}]: 
-                        ${segment.text}`
+                text: `[${formatRawTimestamp(segment.timestamp)}] [${speakerLabels[segment.speaker] ?? segment.speaker}]: ${segment.text}`
             })),
             ...audioEventSegments.map((segment, index) => ({
                 kind: "audio-event",
                 timestamp: segment.timestamp,
                 index,
-                text: `[${formatRawTimestamp(segment.timestamp)}] 
-                    [${segment.event.charAt(0).toUpperCase() + segment.event.slice(1)}]`
+                text: `[${formatRawTimestamp(segment.timestamp)}] [${segment.event.charAt(0).toUpperCase() + segment.event.slice(1)}]`
             }))
         ].sort((a, b) => {
             const timestampDiff = a.timestamp - b.timestamp;
