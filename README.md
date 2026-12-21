@@ -23,12 +23,14 @@ After working with my team to integrate AI note-taking into our web application,
     - Timestamp shown for each transcript segment
 - Choose microphone or shared browser-tab audio as the transcription source
 - Requests microphone or tab-sharing permission when the selected source starts
+- Detect other sound events such as laughter, music and applause
 - Copy transcript into clipboard
 - Save transcript as a markdown file, text file or json
 
 ## Speechmatics
-The live transcription service uses websockets which means there is an open connection which sends messages (pings) to the server and receives messages (pongs) from the server.
-The logic for recording, transcribing and detecting server messages are provided by the Speechmatics JS SDKs.
+The live transcription service uses websockets which means there is an open connection.  
+We send the audio chunk to the server and receive the transcription from the server.  
+The logic for recording, transcribing and detecting server messages are provided by the Speechmatics JS SDKs.  
 
 ## Backend / Render
 Express was used to create a small script to generate a JWT, which was injected into the frontend to start transcribing.  
