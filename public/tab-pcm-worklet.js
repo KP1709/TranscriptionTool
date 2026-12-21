@@ -1,3 +1,13 @@
+// Runs on the audio rendering thread, separate from UI thread. 
+// Each process() call reads an audio block, averages the first two 
+// channels into mono, and accumulates a 1600 sample. 
+// It then transfers the PMC chunk to the main thread and starts a fresh chunk. 
+// The output is filled with silence so captured audio isn't played back.
+
+// Worklet helps keep real-time audio processing off the main thread.
+// It avoids competing with UI updates and reduces the risk of audio 
+// glitches when the UI is busy.
+
 const CHUNK_SIZE = 1600;
 
 class PcmCaptureProcessor extends AudioWorkletProcessor {
@@ -26,7 +36,7 @@ class PcmCaptureProcessor extends AudioWorkletProcessor {
 
             if (this.offset === CHUNK_SIZE) {
                 const chunk = this.chunk;
-                this.port.postMessage(chunk, [chunk.buffer]);
+                this.port.postMessage(chunk, [chunk.buffer]); // Where it sends the chunk
                 this.chunk = new Float32Array(CHUNK_SIZE);
                 this.offset = 0;
             }
