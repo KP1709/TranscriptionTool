@@ -152,6 +152,7 @@ const useLiveTranscript = (liveTranscriptSettings: TranscriptSettingsType) => {
             }
 
             case "AudioEventStarted": {
+                if (!audioEvents.length) break;
                 const eventType = message.event.type as AudioEvent;
                 logger.log("[SPEECHMATICS][AudioEventStarted]", `Detected ${eventType}`,
                     audioEventsIcon(eventType).icon);
@@ -168,6 +169,7 @@ const useLiveTranscript = (liveTranscriptSettings: TranscriptSettingsType) => {
             }
 
             case "AudioEventEnded": {
+                if (!audioEvents.length) break;
                 logger.log("[SPEECHMATICS][AudioEventEnded]", `${message.event.type} ended`,
                     audioEventsIcon(message.event.type as AudioEvent).icon);
                 break;
